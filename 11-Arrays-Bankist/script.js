@@ -77,27 +77,24 @@ function displayMovements(movements) {
     containerMovements.insertAdjacentHTML('afterbegin', html);
   });
 }
-displayMovements(account1.movements);
 
 function calcDisplayBalance(movements) {
   const balance = movements.reduce((acc, mov) => acc + mov);
   labelBalance.textContent = `${balance}€`;
 }
 
-calcDisplayBalance(account1.movements);
-
-function calcDisplaySummary(movements) {
-  const inBalance = movements
+function calcDisplaySummary(account) {
+  const inBalance = account.movements
     .filter(mov => mov > 0)
     .reduce((acc, mov) => acc + mov, 0);
 
   const outBalance = Math.abs(
-    movements.filter(mov => mov < 0).reduce((acc, mov) => acc + mov, 0),
+    account.movements.filter(mov => mov < 0).reduce((acc, mov) => acc + mov, 0),
   );
 
-  const interest = movements
+  const interest = account.movements
     .filter(mov => mov > 0)
-    .map(deposit => (deposit * 1.2) / 100)
+    .map(deposit => (deposit * account.interestRate) / 100)
     .filter(int => int >= 1)
     .reduce((acc, int) => acc + int, 0);
 
@@ -105,8 +102,6 @@ function calcDisplaySummary(movements) {
   labelSumOut.textContent = outBalance + '€';
   labelSumInterest.textContent = interest + '€';
 }
-
-calcDisplaySummary(account1.movements);
 
 function createUsernames(accounts) {
   accounts.forEach(account => {
@@ -118,3 +113,20 @@ function createUsernames(accounts) {
   });
 }
 createUsernames(accounts);
+
+btnLogin.addEventListener('click', function (e) {
+  // prevents form from submitting
+  e.preventDefault();
+  const account = accounts.find(
+    acc => acc.username === inputLoginUsername.value,
+  );
+  if (account && account.pin === Number(inputLoginPin.value)) {
+    labelWelcome.textContent = `Welcome back, ${account.owner.split(' ')[0]}`;
+    inputLoginUsername.value = '';
+    inputLoginPin.value = '';
+    inputLoginPin.blur();
+    displayMovements(account.movements);
+    calcDisplayBalance(account.movements);
+    calcDisplaySummary(account);
+  }
+});
