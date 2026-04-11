@@ -50,7 +50,16 @@ const currencies = new Map([
 // currenciesUnique.forEach((value, _, map) => console.log(`${value}: ${value}`));
 
 const eurToUsd = 1.1;
-const movementsUSD = movements.map(movement => Math.trunc(movement * eurToUsd));
+
+// function chaining is a bad practice for functions that mutate object, array, it should'nt be used often
+const movementsUSD = movements
+  .filter(mov => mov > 0)
+  .map((mov, _, ar) => {
+    // console.log(ar);
+    return Math.trunc(mov * eurToUsd);
+  })
+  .reduce((acc, mov) => acc + mov, 0);
+// .map(movement => Math.trunc(movement * eurToUsd));
 // console.log(movementsUSD);
 
 const movementDescriptions = movements.map((movement, i) =>
@@ -68,11 +77,11 @@ const withdrawals = movements.filter(movement => movement < 0);
 // console.log(withdrawals);
 
 //accumulator -> reduce method to reduce the values in array to one value
-const balance = movements.reduce((acc, cur, i) => {
-  console.log('Iteration ' + i + ': ' + acc);
-  return acc + cur;
-}, 0); // 0 is the initial value
-console.log('Total: ' + balance);
+// const balance = movements.reduce((acc, cur, i) => {
+//   console.log('Iteration ' + i + ': ' + acc);
+//   return acc + cur;
+// }, 0); // 0 is the initial value
+// console.log('Total: ' + balance);
 
 const maxValue = movements.reduce((acc, cur) => (cur > acc ? cur : acc), 0);
-console.log(maxValue);
+// console.log(maxValue);
