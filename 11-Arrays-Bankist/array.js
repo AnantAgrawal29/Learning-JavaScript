@@ -1,5 +1,4 @@
 // const arr = ['a', 'b', 'c', 'd', 'e'];
-const movements = [200, 450, -400, 3000, -650, -130, 70, 1300];
 
 // SLICE - doesn't change the original object value
 
@@ -19,6 +18,7 @@ const movements = [200, 450, -400, 3000, -650, -130, 70, 1300];
 // console.log(arr.at(0));
 // console.log(arr.at(-1));
 
+const movements = [200, 450, -400, 3000, -650, -130, 70, 1300];
 // iterators for array
 // Loops
 
@@ -85,3 +85,7 @@ const withdrawals = movements.filter(movement => movement < 0);
 
 const maxValue = movements.reduce((acc, cur) => (cur > acc ? cur : acc), 0);
 // console.log(maxValue);
+
+// find method - only returns the first matching element
+const firstWithdraw = movements.find(mov => mov < 0);
+// console.log(firstWithdraw);
