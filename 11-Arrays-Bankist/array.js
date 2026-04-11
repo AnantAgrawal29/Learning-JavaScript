@@ -1,5 +1,5 @@
 // const arr = ['a', 'b', 'c', 'd', 'e'];
-// const movements = [200, 450, -400, 3000, -650, -130, 70, 1300];
+const movements = [200, 450, -400, 3000, -650, -130, 70, 1300];
 
 // SLICE - doesn't change the original object value
 
@@ -48,3 +48,31 @@ const currencies = new Map([
 // console.log('------------- SET ------------');
 // const currenciesUnique = new Set(['USD', 'GBP', 'USD', 'EUR', 'EUR']);
 // currenciesUnique.forEach((value, _, map) => console.log(`${value}: ${value}`));
+
+const eurToUsd = 1.1;
+const movementsUSD = movements.map(movement => Math.trunc(movement * eurToUsd));
+// console.log(movementsUSD);
+
+const movementDescriptions = movements.map((movement, i) =>
+  movement > 0
+    ? `Movement ${i + 1} : You deposited ${movement}`
+    : `Movement ${i + 1} : You withdrew ${Math.abs(movement)}`,
+);
+
+// console.log(movementDescriptions);
+
+const deposits = movements.filter(movement => movement > 0);
+const withdrawals = movements.filter(movement => movement < 0);
+
+// console.log(deposits);
+// console.log(withdrawals);
+
+//accumulator -> reduce method to reduce the values in array to one value
+const balance = movements.reduce((acc, cur, i) => {
+  console.log('Iteration ' + i + ': ' + acc);
+  return acc + cur;
+}, 0); // 0 is the initial value
+console.log('Total: ' + balance);
+
+const maxValue = movements.reduce((acc, cur) => (cur > acc ? cur : acc), 0);
+console.log(maxValue);
