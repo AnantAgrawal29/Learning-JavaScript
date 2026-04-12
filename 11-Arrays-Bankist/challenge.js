@@ -161,7 +161,7 @@ const dogBothActivities = breeds.find(
 const allActivities = breeds.flatMap(breed => [...breed.activities]);
 
 const uniqueActivities = [...new Set(allActivities)];
-console.log(uniqueActivities);
+// console.log(uniqueActivities);
 
 const swimmingAdjacent = [
   ...new Set(
@@ -237,30 +237,35 @@ const dogs = [
 ];
 
 // dogs.forEach(dog => {
-//   dog.recommendedFood = Math.trunc(dog.weight ** 0.75 * 28);
+//   dog.recFood = Math.floor(dog.weight ** 0.75 * 28);
 //   dog.owners.includes('Sarah') &&
-//     console.log(
-//       `Eating too ${dog.curFood > dog.recommendedFood ? 'much' : 'little'}`,
-//     );
+//     console.log(`Eating too ${dog.curFood > dog.recFood ? 'much' : 'little'}`);
 // });
 
 const ownersEatTooLittle = dogs
-  .flatMap(dog => dog.curFood < dog.recommendedFood && dog.owners)
-  .filter(dog => typeof dog !== 'boolean');
+  .filter(dog => dog.curFood > dog.recFood)
+  .flatMap(dog => dog.owners);
 
 const ownersEatTooMuch = dogs
-  .flatMap(dog => dog.curFood > dog.recommendedFood && dog.owners)
-  .filter(dog => typeof dog !== 'boolean');
+  .filter(dog => dog.curFood < dog.recFood)
+  .flatMap(dog => dog.owners);
 
 const stringLittle =
-  ownersEatTooLittle.reduce((acc, owner) => acc + ' and ' + owner, '') +
-  "'s dogs eat too little!";
-const stringMuch =
-  ownersEatTooMuch.reduce((acc, owner) => acc + ' and ' + owner, '') +
-  "'s dogs eat too much!";
+  ownersEatTooLittle.join(' and ') + "'s dogs eat too little!";
+const stringMuch = ownersEatTooMuch.join(' and ') + "'s dogs eat too much!";
+
+const checkOkayDogs = dog =>
+  dog.curFood > dog.recFood * 0.9 && dog.curFood < dog.recFood * 1.1;
+
+const okayDogs = dogs.filter(checkOkayDogs);
+const sortedDogs = dogs.toSorted((a, b) => a.recFood - b.recFood);
 
 // console.log(dogs);
 // console.log(ownersEatTooMuch);
 // console.log(ownersEatTooLittle);
-// console.log(stringLittle.slice(5));
-// console.log(stringMuch.slice(5));
+// console.log(stringMuch);
+// console.log(stringLittle);
+// console.log(dogs.some(dog => dog.recFood === dog.curFood));
+// console.log(dogs.every(checkOkayDogs));
+// console.log(okayDogs);
+// console.log(sortedDogs);

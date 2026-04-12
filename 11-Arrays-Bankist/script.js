@@ -226,3 +226,51 @@ labelBalance.addEventListener('click', function () {
   );
   console.log(movementUI);
 });
+
+/////////////////////
+// More Practice
+
+const bankDepositSum = accounts
+  .flatMap(acc => acc.movements)
+  .filter(mov => mov > 0)
+  .reduce((acc, cur) => acc + cur, 0);
+console.log(bankDepositSum);
+
+const { deposits, withdrawals } = accounts
+  .flatMap(acc => acc.movements)
+  .reduce(
+    (sum, cur) => {
+      // cur > 0 ? (sum.deposits += cur) : (sum.withdrawals += cur);
+      sum[cur > 0 ? 'deposits' : 'withdrawals'] += cur;
+      return sum;
+    },
+    { deposits: 0, withdrawals: 0 },
+  );
+console.log(deposits, withdrawals);
+
+function convertTitleCase(title) {
+  const exceptions = [
+    'a',
+    'an',
+    'the',
+    'is',
+    'of',
+    'but',
+    'at',
+    'with',
+    'but',
+    'or',
+    'on',
+    'in',
+    'with',
+    'from',
+  ];
+  const titleCase = title
+    .toLowerCase()
+    .split(' ')
+    .map(word =>
+      exceptions.includes(word) ? word : word[0].toUpperCase() + word.slice(1),
+    )
+    .join(' ');
+  return titleCase;
+}
