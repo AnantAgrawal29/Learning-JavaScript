@@ -61,10 +61,14 @@ const inputLoanAmount = document.querySelector('.form__input--loan-amount');
 const inputCloseUsername = document.querySelector('.form__input--user');
 const inputClosePin = document.querySelector('.form__input--pin');
 
-function displayMovements(movements) {
+function displayMovements(movements, sort = false) {
   containerMovements.innerHTML = '';
-  movements.forEach((movement, i) => {
-    const type = movement > 0 ? 'deposit' : 'withdrawal';
+
+  // Sorting
+  const movs = sort ? movements.slice().sort((a, b) => a - b) : movements;
+
+  movs.forEach((mov, i) => {
+    const type = mov > 0 ? 'deposit' : 'withdrawal';
     const html = `<div class="movements__row">
         <div
           class="movements__type movements__type--${type}"
@@ -72,15 +76,15 @@ function displayMovements(movements) {
           ${i + 1} ${type}
         </div>
         <div class="movements__date">3 days ago</div>
-        <div class="movements__value">${movement}€</div>
+        <div class="movements__value">${mov}€</div>
       </div>`;
     containerMovements.insertAdjacentHTML('afterbegin', html);
   });
 }
 
-function calcDisplayBalance(movements) {
-  const balance = movements.reduce((acc, mov) => acc + mov);
-  labelBalance.textContent = `${balance}€`;
+function calcDisplayBalance(account) {
+  account.balance = account.movements.reduce((acc, mov) => acc + mov);
+  labelBalance.textContent = `${account.balance}€`;
 }
 
 function calcDisplaySummary(account) {
@@ -103,6 +107,12 @@ function calcDisplaySummary(account) {
   labelSumInterest.textContent = interest + '€';
 }
 
+function updateUI(account) {
+  displayMovements(account.movements);
+  calcDisplayBalance(account);
+  calcDisplaySummary(account);
+}
+
 function createUsernames(accounts) {
   accounts.forEach(account => {
     account.username = account.owner
@@ -114,19 +124,105 @@ function createUsernames(accounts) {
 }
 createUsernames(accounts);
 
+///////////////////////////////
+let currentAccount;
+
 btnLogin.addEventListener('click', function (e) {
   // prevents form from submitting
   e.preventDefault();
-  const account = accounts.find(
+
+  currentAccount = accounts.find(
     acc => acc.username === inputLoginUsername.value,
   );
-  if (account && account.pin === Number(inputLoginPin.value)) {
-    labelWelcome.textContent = `Welcome back, ${account.owner.split(' ')[0]}`;
+
+  if (currentAccount && currentAccount.pin === Number(inputLoginPin.value)) {
+    // Display Welcome Message
+    labelWelcome.textContent = `Welcome back, ${currentAccount.owner.split(' ')[0]}`;
+    containerApp.style.opacity = 100;
+
+    // Clear input fields
     inputLoginUsername.value = '';
     inputLoginPin.value = '';
     inputLoginPin.blur();
-    displayMovements(account.movements);
-    calcDisplayBalance(account.movements);
-    calcDisplaySummary(account);
+
+    // display account data
+    updateUI(currentAccount);
   }
+});
+
+btnTransfer.addEventListener('click', function (e) {
+  e.preventDefault();
+  const amount = Number(inputTransferAmount.value);
+  const receiveAcc = accounts.find(
+    acc => acc.username === inputTransferTo.value,
+  );
+  if (
+    receiveAcc &&
+    amount > 0 &&
+    currentAccount.balance >= amount &&
+    receiveAcc.username != currentAccount.username
+  ) {
+    receiveAcc.movements.push(amount);
+    currentAccount.movements.push(-amount);
+    inputTransferAmount.value = '';
+    inputTransferTo.value = '';
+    updateUI(currentAccount);
+  }
+});
+
+btnClose.addEventListener('click', function (e) {
+  e.preventDefault();
+  if (
+    Number(inputClosePin.value) === currentAccount.pin &&
+    inputCloseUsername.value === currentAccount.username
+  ) {
+    const index = accounts.findIndex(
+      acc => acc.username === currentAccount.username,
+    );
+    accounts.splice(index, 1);
+    containerApp.style.opacity = 0;
+    currentAccount = null;
+    labelWelcome.textContent = 'Log in to get started';
+  }
+  inputClosePin.value = '';
+  inputCloseUsername.value = '';
+});
+
+btnLoan.addEventListener('click', function (e) {
+  e.preventDefault();
+  const amount = Number(inputLoanAmount.value);
+  inputLoanAmount.value = '';
+  if (amount > 0 && currentAccount.movements.some(mov => mov >= amount * 0.1)) {
+    currentAccount.movements.push(amount);
+    updateUI(currentAccount);
+  }
+});
+
+let sorted = false;
+btnSort.addEventListener('click', function (e) {
+  e.preventDefault();
+  displayMovements(currentAccount.movements, !sorted);
+  sorted = !sorted;
+});
+
+////////////////////////////////////////
+// Practice
+const accountMovements1 = accounts
+  .map(acc => acc.movements)
+  .flat()
+  .reduce((acc, mov) => acc + mov);
+// console.log(accountMovements1);
+
+const accountMovements2 = accounts
+  .flatMap(acc => acc.movements) // flatMap method doesn't go more than one level deep , so if we want to go more deep then use map and flat separately
+  .reduce((acc, mov) => acc + mov);
+// console.log(accountMovements2);
+
+// Array creation and filling with from
+labelBalance.addEventListener('click', function () {
+  const movementUI = Array.from(
+    document.querySelectorAll('.movements__value'),
+    el => Number(el.textContent.replace('€', '')),
+  );
+  console.log(movementUI);
 });
