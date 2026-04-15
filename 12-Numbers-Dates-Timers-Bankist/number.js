@@ -119,3 +119,25 @@ const calcDaysPassed = (date1, date2) =>
   Math.round(Math.abs(date2 - date1) / (24 * 60 * 60 * 1000));
 const days1 = calcDaysPassed(new Date(2037, 3, 14), new Date(2037, 3, 4));
 // console.log(days1);
+
+// finding bowser locale
+const options = {
+  hour: 'numeric',
+  minute: 'numeric',
+  day: 'numeric',
+  month: '2-digit',
+  year: 'numeric',
+  weekday: 'short', // short, narrow
+};
+
+const optionsNum = {
+  style: 'unit',
+  unit: 'mile-per-hour',
+};
+console.log(navigator.language);
+console.log(
+  new Intl.DateTimeFormat(navigator.language, options).format(new Date()),
+);
+console.log(
+  Intl.NumberFormat(navigator.language, optionsNum).format(332678482.48),
+);
