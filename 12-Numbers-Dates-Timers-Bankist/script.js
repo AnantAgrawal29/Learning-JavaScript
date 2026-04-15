@@ -37,7 +37,7 @@ const account2 = {
 
   movementsDates: [
     '2025-11-01T13:15:33.035Z',
-    '2025-11-30T09:48:16.867Z',
+    '2025-10-30T09:48:16.867Z',
     '2025-12-25T06:04:23.907Z',
     '2026-01-25T14:18:46.235Z',
     '2026-02-05T16:33:06.386Z',
@@ -108,13 +108,22 @@ function formatMovementDate(date, locale) {
 
 const displayMovements = function (account, sort = false) {
   containerMovements.innerHTML = '';
-  const movs = sort
-    ? account.movements.slice().sort((a, b) => a - b)
-    : account.movements;
 
-  movs.forEach(function (mov, i) {
+  const combinedMovDates = account.movements.map((movement, i) => ({
+    movement,
+    movementDate: account.movementsDates.at(i),
+  }));
+
+  // const movs = sort
+  //   ? account.movements.slice().sort((a, b) => a - b)
+  //   : account.movements;
+
+  if (sort) combinedMovDates.sort((a, b) => a.movement - b.movement);
+
+  combinedMovDates.forEach(function (obj, i) {
+    const { movement: mov, movementDate } = obj;
     const type = mov > 0 ? 'deposit' : 'withdrawal';
-    const date = new Date(account.movementsDates[i]);
+    const date = new Date(movementDate);
     const displayDate = formatMovementDate(date, account.locale);
     const html = `
     <div class="movements__row">
@@ -177,14 +186,39 @@ const updateUI = function (acc) {
   calcDisplaySummary(acc);
 };
 
+function startLogoutTimer() {
+  // in each call, print the remaining time to UI
+  function Timer() {
+    labelTimer.textContent =
+      `${Math.floor(time / 60)}`.padStart(2, 0) +
+      ':' +
+      `${time % 60}`.padStart(2, 0);
+    // When 0 seconds , stop timer and log out user
+    if (time === 0) {
+      clearInterval(timer);
+      labelWelcome.textContent = 'Log in to get started';
+      containerApp.style.opacity = 0;
+    }
+    time--;
+  }
+
+  // set time to 5 minutes
+  let time = 30;
+  Timer();
+
+  // call the timer every second
+  const timer = setInterval(Timer, 1000);
+  return timer;
+}
+
 ///////////////////////////////////////
 // Event handlers
-let currentAccount;
+let currentAccount, timer;
 
 // FAKE ALWAYS LOGGED IN
-currentAccount = account1;
-updateUI(currentAccount);
-containerApp.style.opacity = 100;
+// currentAccount = account1;
+// updateUI(currentAccount);
+// containerApp.style.opacity = 100;
 
 // Experimenting API
 // const now = new Date();
@@ -244,6 +278,10 @@ btnLogin.addEventListener('click', function (e) {
     inputLoginUsername.value = inputLoginPin.value = '';
     inputLoginPin.blur();
 
+    // Set Logout Timer
+    if (timer) clearInterval(timer);
+    timer = startLogoutTimer();
+
     // Update UI
     updateUI(currentAccount);
   }
@@ -269,9 +307,14 @@ btnTransfer.addEventListener('click', function (e) {
 
     // Add Transfer Date
     currentAccount.movementsDates.push(new Date().toISOString());
+    receiverAcc.movementsDates.push(new Date().toISOString());
 
     // Update UI
     updateUI(currentAccount);
+
+    // Reset timer
+    clearInterval(timer);
+    timer = startLogoutTimer();
   }
 });
 
@@ -281,16 +324,22 @@ btnLoan.addEventListener('click', function (e) {
   const amount = +inputLoanAmount.value;
 
   if (amount > 0 && currentAccount.movements.some(mov => mov >= amount * 0.1)) {
-    // Add movement
-    currentAccount.movements.push(amount);
+    setTimeout(function () {
+      // Add movement
+      currentAccount.movements.push(amount);
 
-    // Add Loan Date
-    currentAccount.movementsDates.push(new Date().toISOString());
+      // Add Loan Date
+      currentAccount.movementsDates.push(new Date().toISOString());
 
-    // Update UI
-    updateUI(currentAccount);
+      // Update UI
+      updateUI(currentAccount);
+    }, 2500);
   }
   inputLoanAmount.value = '';
+
+  // Reset timer
+  clearInterval(timer);
+  timer = startLogoutTimer();
 });
 
 btnClose.addEventListener('click', function (e) {
@@ -319,7 +368,7 @@ btnClose.addEventListener('click', function (e) {
 let sorted = false;
 btnSort.addEventListener('click', function (e) {
   e.preventDefault();
-  displayMovements(currentAccount.movements, !sorted);
+  displayMovements(currentAccount, !sorted);
   sorted = !sorted;
 });
 

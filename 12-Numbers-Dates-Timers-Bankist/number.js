@@ -113,7 +113,7 @@ const future = new Date(2037, 10, 19, 15, 23, 5);
 // console.log('Timestamp:', future.getTime());
 // console.log('Now Timestamp: ', Date.now());
 
-console.log(+future);
+// console.log(+future);
 
 const calcDaysPassed = (date1, date2) =>
   Math.round(Math.abs(date2 - date1) / (24 * 60 * 60 * 1000));
@@ -134,10 +134,28 @@ const optionsNum = {
   style: 'unit',
   unit: 'mile-per-hour',
 };
-console.log(navigator.language);
-console.log(
-  new Intl.DateTimeFormat(navigator.language, options).format(new Date()),
+// console.log(navigator.language);
+// console.log(
+//   new Intl.DateTimeFormat(navigator.language, options).format(new Date()),
+// );
+// console.log(
+//   Intl.NumberFormat(navigator.language, optionsNum).format(332678482.48),
+// );
+const ingredients = ['olives', 'spinach'];
+const pizzaTimer = setTimeout(
+  (ing1, ing2) => console.log(`Here is your pizza with ${ing1} and ${ing2} 🍕`),
+  3000,
+  ...ingredients,
 );
-console.log(
-  Intl.NumberFormat(navigator.language, optionsNum).format(332678482.48),
-);
+
+// console.log('Waiting...');
+// if (ingredients.includes('spinach')) clearTimeout(pizzaTimer);
+
+setInterval(function () {
+  const now = new Date();
+  const hour = now.getHours();
+  const minute = now.getMinutes();
+  const second = now.getSeconds();
+  console.log(`${hour}:${minute}:${second}`);
+  setTimeout(() => console.clear(), 500);
+}, 1000);
