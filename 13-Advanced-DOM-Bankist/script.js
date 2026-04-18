@@ -119,14 +119,14 @@ btnScrollTo.addEventListener('click', function (e) {
   const s1coords = section1.getBoundingClientRect();
 
   // section--1 coordinates with position relative to that of viewport
-  console.log(s1coords);
+  // console.log(s1coords);
 
   // btn--scroll-to coordinates
   // console.log(e.target.getBoundingClientRect());
 
   // where have we scrolled through the website
 
-  console.log('Current scroll (X/Y)', window.pageXOffset, pageYOffset);
+  // console.log('Current scroll (X/Y)', window.pageXOffset, pageYOffset);
   // pageXOffset: How many pixels scrolled horizontally (usually 0 on most sites)
   // pageYOffset: How many pixels scrolled down vertically
   // current height and width of website which is being displayed
@@ -149,6 +149,18 @@ btnScrollTo.addEventListener('click', function (e) {
   // Example: If your browser window is 1200px wide, that's your desktop viewport. On a phone at 375px wide, that's the mobile viewport. Content reflows or scales based on the viewport size.
 
   // Scrolling
-  window.scrollTo(s1coords.x, s1coords.y + window.pageYOffset);
+  // window.scrollTo(
+  //   s1coords.x + window.pageXOffset,
+  //   s1coords.y + window.pageYOffset,
+  // );
   // calculates the absolute position on the page by adding the current scroll offset to the element's viewport-relative position.
+
+  // Smooth Scrolling
+  // window.scrollTo({
+  //   left: s1coords.x + window.pageXOffset,
+  //   top: s1coords.y + window.pageYOffset,
+  //   behavior: 'smooth',
+  // });
+
+  section1.scrollIntoView({ behavior: 'smooth' });
 });
