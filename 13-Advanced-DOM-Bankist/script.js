@@ -103,10 +103,52 @@ const link = document.querySelector('.twitter-link');
 // console.log(link.getAttribute('href'));
 
 // Data-attributes
-console.log(logo.dataset.versionNumber);
+// console.log(logo.dataset.versionNumber);
 
 // Classes
 logo.classList.add('c');
 logo.classList.remove('c');
 logo.classList.toggle('c');
 // console.log(logo.classList.contains('c'));
+
+// Smooth Scrolling
+const section1 = document.querySelector('#section--1');
+const btnScrollTo = document.querySelector('.btn--scroll-to');
+
+btnScrollTo.addEventListener('click', function (e) {
+  const s1coords = section1.getBoundingClientRect();
+
+  // section--1 coordinates with position relative to that of viewport
+  console.log(s1coords);
+
+  // btn--scroll-to coordinates
+  // console.log(e.target.getBoundingClientRect());
+
+  // where have we scrolled through the website
+
+  console.log('Current scroll (X/Y)', window.pageXOffset, pageYOffset);
+  // pageXOffset: How many pixels scrolled horizontally (usually 0 on most sites)
+  // pageYOffset: How many pixels scrolled down vertically
+  // current height and width of website which is being displayed
+  // console.log(
+  //   'height/width viewport',
+  //   document.documentElement.clientHeight,
+  //   document.documentElement.clientWidth,
+  // );
+
+  // The viewport is the visible area of a web page in a browser window. It's the region where your content is displayed and interactive.
+
+  // Key concepts:
+  // Desktop viewport: The area bounded by the browser window (excluding scrollbars, address bar, etc.)
+  // Mobile viewport: Typically narrower than the device's physical width—usually between 320px–768px wide
+  // Viewport meta tag: Needed in HTML to control how pages render on mobile devices:
+
+  // Common uses in CSS:
+  // Viewport units: vw (viewport width), vh (viewport height), vmin, vmax for responsive sizing
+  // Media queries: Detect viewport width to apply different styles
+  // Example: If your browser window is 1200px wide, that's your desktop viewport. On a phone at 375px wide, that's the mobile viewport. Content reflows or scales based on the viewport size.
+
+  // Scrolling
+  window.scrollTo(s1coords.x, s1coords.y + window.pageYOffset);
+  // calculates the absolute position on the page by adding the current scroll offset to the element's viewport-relative position.
+});
