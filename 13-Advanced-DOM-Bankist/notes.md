@@ -1,718 +1,496 @@
-# JavaScript Notes: Functions and Properties Used
+# 📘 DOM Manipulation Notes
 
-This file documents the key functions and properties used in `script.js`.
-Each entry includes:
+## 📑 Table of Contents
 
-- What it does
-- Parameters
-- Example from your code
+- [1. Querying the DOM](#1-querying-the-dom)
+- [2. Event Listeners](#2-event-listeners)
+- [3. Class Manipulation](#3-class-manipulation)
+- [4. Creating and Inserting Elements](#4-creating-and-inserting-elements)
+- [5. Removing Elements](#5-removing-elements)
+- [6. Inline Styles](#6-inline-styles)
+- [7. Computed Styles](#7-computed-styles)
+- [8. Attributes](#8-attributes)
+- [9. Data Attributes](#9-data-attributes)
+- [10. Smooth Scrolling](#10-smooth-scrolling)
+- [11. getBoundingClientRect](#11-getboundingclientrect)
+- [12. Event Propagation and stopPropagation](#12-event-propagation-and-stoppropagation)
+- [13. setTimeout](#13-settimeout)
+- [14. removeEventListener](#14-removeeventlistener)
 
-## Index
+---
 
-- [1) Element Selection](#1-element-selection)
-- [2) Event Handling](#2-event-handling)
-- [3) Class and Element Manipulation](#3-class-and-element-manipulation)
-- [4) Styling and Dimensions](#4-styling-and-dimensions)
-- [5) Attributes and Data](#5-attributes-and-data)
-- [6) Position, Scroll, and Viewport](#6-position-scroll-and-viewport)
-- [7) Console and Globals Used](#7-console-and-globals-used)
-- [8) Custom Functions in Your File](#8-custom-functions-in-your-file)
-
-## 1) Element Selection
+## 1. Querying the DOM
 
 ### `document.querySelector(selector)`
 
-Description: Selects the first element matching a CSS selector.
+Selects the **first** element that matches the given CSS selector.
 
-Parameters:
+- **Parameter**: `selector` — A CSS selector string (e.g. `'.modal'`, `'#section--1'`, `'h1'`)
+- **Returns**: The first matching `Element`, or `null` if not found
 
-- `selector` (`string`): CSS selector.
-
-Code example:
-
-```javascript
-const modal = document.querySelector('.modal');
+```js
+const modal = document.querySelector(".modal");
+const section1 = document.querySelector("#section--1");
+const h1 = document.querySelector("h1");
 ```
+
+---
 
 ### `document.querySelectorAll(selector)`
 
-Description: Selects all matching elements and returns a static `NodeList`.
+Selects **all** elements matching the CSS selector and returns a static `NodeList`.
 
-Parameters:
+- **Parameter**: `selector` — A CSS selector string
+- **Returns**: A `NodeList` of all matching elements
 
-- `selector` (`string`): CSS selector.
-
-Code example:
-
-```javascript
-const btnsOpenModal = document.querySelectorAll('.btn--show-modal');
+```js
+const allSections = document.querySelectorAll(".section");
+const btnsOpenModal = document.querySelectorAll(".btn--show-modal");
 ```
+
+---
 
 ### `document.getElementsByTagName(tagName)`
 
-Description: Returns a live `HTMLCollection` of elements by tag name.
+Returns a **live** `HTMLCollection` of elements with the given tag name. Updates automatically when DOM changes.
 
-Parameters:
+- **Parameter**: `tagName` — A tag name string (e.g. `'button'`, `'div'`)
+- **Returns**: A live `HTMLCollection`
 
-- `tagName` (`string`): Tag name like `button`, `div`, etc.
-
-Code example:
-
-```javascript
-const allButtons = document.getElementsByTagName('button');
+```js
+const allButtons = document.getElementsByTagName("button");
 ```
+
+---
 
 ### `document.getElementsByClassName(className)`
 
-Description: Returns a live `HTMLCollection` of elements by class name.
+Returns a **live** `HTMLCollection` of elements with the given class name.
 
-Parameters:
+- **Parameter**: `className` — A class name string
+- **Returns**: A live `HTMLCollection`
 
-- `className` (`string`): Class name without `.`.
-
-Code example:
-
-```javascript
-// console.log(document.getElementsByClassName('btn'));
+```js
+const btns = document.getElementsByClassName("btn");
 ```
 
-## 2) Event Handling
+---
 
-### `element.addEventListener(type, listener)`
+## 2. Event Listeners
 
-Description: Registers a function to run when an event occurs.
+### `element.addEventListener(event, callback)`
 
-Parameters:
+Attaches an event handler to an element.
 
-- `type` (`string`): Event type (e.g., `click`, `keydown`).
-- `listener` (`function`): Callback function.
+- **Parameters**:
+  - `event` — A string like `'click'`, `'keydown'`, `'mouseenter'`
+  - `callback` — A function executed when the event fires; receives an `Event` object
+- **Returns**: `undefined`
 
-Code example:
+```js
+btnCloseModal.addEventListener("click", closeModal);
+overlay.addEventListener("click", closeModal);
 
-```javascript
-btnCloseModal.addEventListener('click', closeModal);
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && !modal.classList.contains("hidden")) {
+    closeModal();
+  }
+});
 ```
 
-### `event.preventDefault()`
+---
 
-Description: Prevents default browser behavior (for example, link navigation).
+## 3. Class Manipulation
 
-Parameters:
+### `element.classList.add(className)`
 
-- None
+Adds one or more class names to the element.
 
-Code example:
-
-```javascript
-const openModal = function (e) {
-  e.preventDefault();
-};
+```js
+modal.classList.add("hidden");
+logo.classList.add("c");
 ```
 
-### `NodeList.forEach(callback)`
+---
 
-Description: Loops through each item in a `NodeList`.
+### `element.classList.remove(className)`
 
-Parameters:
+Removes one or more class names from the element.
 
-- `callback` (`function`): Runs for each element.
-
-Code example:
-
-```javascript
-btnsOpenModal.forEach(btn => btn.addEventListener('click', openModal));
+```js
+modal.classList.remove("hidden");
+logo.classList.remove("c");
 ```
 
-### `event.key`
+---
 
-Description: Property that gives the pressed keyboard key.
+### `element.classList.toggle(className)`
 
-Parameters:
+Adds the class if absent, removes it if present.
 
-- None (read-only property)
+```js
+logo.classList.toggle("c");
+```
 
-Code example:
+---
 
-```javascript
-if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+### `element.classList.contains(className)`
+
+Returns `true` if the element has the class, otherwise `false`.
+
+```js
+if (!modal.classList.contains("hidden")) {
   closeModal();
 }
 ```
 
-### `event.target`
+---
 
-Description: Property that points to the element that triggered the event.
-
-Parameters:
-
-- None (read-only property)
-
-Code example:
-
-```javascript
-// console.log(e.target.getBoundingClientRect());
-```
-
-## 3) Class and Element Manipulation
+## 4. Creating and Inserting Elements
 
 ### `document.createElement(tagName)`
 
-Description: Creates a new DOM element.
+Creates a new HTML element in memory (not yet inserted into DOM).
 
-Parameters:
+- **Parameter**: `tagName` — Tag name string like `'div'`, `'p'`, `'button'`
+- **Returns**: A new `HTMLElement`
 
-- `tagName` (`string`): HTML tag name.
-
-Code example:
-
-```javascript
-const message = document.createElement('div');
+```js
+const message = document.createElement("div");
+message.classList.add("cookie-message");
+message.innerHTML =
+  'We use cookies. <button class="btn--close-cookie">Got it!</button>';
 ```
 
-### `element.classList.add(className)`
-
-Description: Adds one or more CSS classes.
-
-Parameters:
-
-- `className` (`string`, ...): Class(es) to add.
-
-Code example:
-
-```javascript
-message.classList.add('cookie-message');
-```
-
-### `element.classList.remove(className)`
-
-Description: Removes one or more CSS classes.
-
-Parameters:
-
-- `className` (`string`, ...): Class(es) to remove.
-
-Code example:
-
-```javascript
-modal.classList.remove('hidden');
-```
-
-### `element.classList.toggle(className)`
-
-Description: Adds class if missing, removes if present.
-
-Parameters:
-
-- `className` (`string`): Class to toggle.
-
-Code example:
-
-```javascript
-logo.classList.toggle('c');
-```
-
-### `element.classList.contains(className)`
-
-Description: Checks whether an element has a class.
-
-Parameters:
-
-- `className` (`string`): Class to check.
-
-Code example:
-
-```javascript
-!modal.classList.contains('hidden');
-```
+---
 
 ### `element.innerHTML`
 
-Description: Property to get/set HTML content inside an element.
+Sets or gets the HTML content inside an element.
 
-Parameters:
-
-- Set with a `string` of HTML.
-
-Code example:
-
-```javascript
+```js
 message.innerHTML =
-  'We use cookied for improved functionality and analytics. <button class="btn btn--close-cookie">Got it!</button>';
+  'We use cookies for improved functionality and analytics. <button class="btn btn--close-cookie">Got it!</button>';
 ```
 
-### `element.append(node)`
+---
 
-Description: Inserts node(s) as the last child.
+### `parent.append(child)`
 
-Parameters:
+Inserts the child element **as the last child** of the parent.
 
-- `node` (`Node` or `string`, ...): Content to insert.
-
-Code example:
-
-```javascript
+```js
 header.append(message);
 ```
 
-### `element.prepend(node)`
+---
 
-Description: Inserts node(s) as the first child.
+### `parent.prepend(child)`
 
-Parameters:
+Inserts the child element **as the first child** of the parent.
 
-- `node` (`Node` or `string`, ...): Content to insert.
-
-Code example:
-
-```javascript
-// header.prepend(message);
+```js
+header.prepend(message);
 ```
 
-### `element.before(node)`
+---
 
-Description: Inserts node(s) immediately before the element.
+### `element.before(node)` / `element.after(node)`
 
-Parameters:
+Inserts a node **before** or **after** the element (as a sibling).
 
-- `node` (`Node` or `string`, ...): Content to insert.
-
-Code example:
-
-```javascript
-// header.before(message);
+```js
+header.before(message);
+header.after(message);
 ```
 
-### `element.after(node)`
+---
 
-Description: Inserts node(s) immediately after the element.
+### `element.cloneNode(deep)`
 
-Parameters:
+Creates a copy of the element. Pass `true` to clone all child nodes too.
 
-- `node` (`Node` or `string`, ...): Content to insert.
+- **Parameter**: `deep` — Boolean; `true` = deep clone, `false` = shallow
 
-Code example:
-
-```javascript
-// header.after(message);
+```js
+header.append(message.cloneNode(true));
 ```
 
-### `node.cloneNode(deep)`
+---
 
-Description: Clones a node. If `deep` is `true`, clones descendants too.
-
-Parameters:
-
-- `deep` (`boolean`): Include child nodes or not.
-
-Code example:
-
-```javascript
-// header.append(message.cloneNode(true));
-```
+## 5. Removing Elements
 
 ### `element.remove()`
 
-Description: Removes the element from the DOM.
+Removes the element from the DOM entirely.
 
-Parameters:
-
-- None
-
-Code example:
-
-```javascript
-message.remove();
+```js
+const cookieButton = document.querySelector(".btn--close-cookie");
+cookieButton.addEventListener("click", function () {
+  message.remove();
+});
 ```
 
-## 4) Styling and Dimensions
+---
+
+## 6. Inline Styles
 
 ### `element.style.propertyName`
 
-Description: Reads/sets inline CSS styles on an element.
+Gets or sets an **inline** CSS style on an element. Use camelCase for property names.
 
-Parameters:
-
-- Assign a CSS value string.
-
-Code example:
-
-```javascript
-message.style.backgroundColor = '#37383d';
-message.style.width = '120%';
+```js
+message.style.backgroundColor = "#37383d";
+message.style.width = "120%";
+message.style.height =
+  Number.parseFloat(getComputedStyle(message).height, 10) + 40 + "px";
 ```
+
+---
+
+### `element.style.setProperty(property, value)`
+
+Sets a CSS custom property (variable) or any CSS property by string name.
+
+```js
+document.documentElement.style.setProperty("--color-primary", "orangered");
+```
+
+---
+
+## 7. Computed Styles
 
 ### `getComputedStyle(element)`
 
-Description: Returns all resolved CSS styles of an element.
+Returns a `CSSStyleDeclaration` object with all the **computed** (final applied) CSS styles of an element, including styles from stylesheets.
 
-Parameters:
+- **Parameter**: `element` — The DOM element to inspect
+- **Returns**: A `CSSStyleDeclaration` object
 
-- `element` (`Element`): Target element.
+```js
+console.log(getComputedStyle(message).color);
+console.log(getComputedStyle(message).height);
 
-Code example:
-
-```javascript
-getComputedStyle(message).height;
+// Use it to calculate new heights
+message.style.height =
+  Number.parseFloat(getComputedStyle(message).height, 10) + 40 + "px";
 ```
 
-### `Number.parseFloat(string, radixIgnored)`
+---
 
-Description: Parses a decimal number from a string. (Second argument is not used by `parseFloat`.)
-
-Parameters:
-
-- `string` (`string`): Text containing a number.
-
-Code example:
-
-```javascript
-Number.parseFloat(getComputedStyle(message).height, 10) + 40 + 'px';
-```
-
-### `document.documentElement`
-
-Description: The root `<html>` element of the page.
-
-Parameters:
-
-- None (property)
-
-Code example:
-
-```javascript
-// document.documentElement.style.setProperty('--color-primary', 'orangered');
-```
-
-### `style.setProperty(name, value)`
-
-Description: Sets a CSS custom property (or any CSS property) on an element.
-
-Parameters:
-
-- `name` (`string`): CSS property name.
-- `value` (`string`): CSS value.
-
-Code example:
-
-```javascript
-// document.documentElement.style.setProperty('--color-primary', 'orangered');
-```
-
-### `document.documentElement.clientHeight` / `clientWidth`
-
-Description: Viewport height/width in pixels (excluding scrollbars).
-
-Parameters:
-
-- None (properties)
-
-Code example:
-
-```javascript
-// document.documentElement.clientHeight
-// document.documentElement.clientWidth
-```
-
-### Viewport (latest concept note)
-
-Description: The viewport is the visible area of a web page in the browser window. It is not the full document; it is only the currently visible part.
-
-Parameters:
-
-- Not a function (concept based on viewport-related properties like `clientWidth` and `clientHeight`)
-
-Code example:
-
-```javascript
-// console.log(
-//   'height/width viewport',
-//   document.documentElement.clientHeight,
-//   document.documentElement.clientWidth,
-// );
-```
-
-Extra notes:
-
-- Desktop viewport: Visible browser content area.
-- Mobile viewport: Usually narrower, and often controlled with the viewport meta tag.
-- CSS viewport units: `vw`, `vh`, `vmin`, `vmax`.
-- Media queries use viewport width/height to apply responsive styles.
-
-## 5) Attributes and Data
-
-### `element.alt`
-
-Description: Property for image alternative text.
-
-Parameters:
-
-- Set with `string`.
-
-Code example:
-
-```javascript
-logo.alt = 'Beautiful minamilist logo';
-```
-
-### `element.src`
-
-Description: Property for media/image source URL.
-
-Parameters:
-
-- None when reading, `string` when setting.
-
-Code example:
-
-```javascript
-// console.log(logo.src);
-```
-
-### `element.className`
-
-Description: Gets/sets full class string on element.
-
-Parameters:
-
-- None when reading, `string` when setting.
-
-Code example:
-
-```javascript
-// console.log(logo.className);
-```
+## 8. Attributes
 
 ### `element.getAttribute(name)`
 
-Description: Reads an attribute value from an element.
+Returns the value of a specified attribute on the element, including **non-standard** attributes.
 
-Parameters:
-
-- `name` (`string`): Attribute name.
-
-Code example:
-
-```javascript
-// console.log(link.getAttribute('href'));
+```js
+console.log(logo.getAttribute("designer")); // custom attribute
+console.log(link.getAttribute("href")); // relative path
 ```
+
+---
 
 ### `element.setAttribute(name, value)`
 
-Description: Sets an attribute value on an element.
+Sets the value of an attribute. Creates it if it doesn't exist.
 
-Parameters:
-
-- `name` (`string`): Attribute name.
-- `value` (`string`): Attribute value.
-
-Code example:
-
-```javascript
-logo.setAttribute('company', 'Bankist');
+```js
+logo.setAttribute("company", "Bankist");
 ```
 
-### `element.href`
+---
 
-Description: Property for absolute URL of a link.
+### Direct property access
 
-Parameters:
+Standard attributes like `alt`, `src`, `className`, `href` can be accessed directly as properties (returns absolute URLs for `src`/`href`).
 
-- None when reading, `string` when setting.
+```js
+console.log(logo.alt);
+console.log(logo.src); // absolute URL
+console.log(logo.className);
 
-Code example:
-
-```javascript
-// console.log(link.href);
+logo.alt = "Beautiful minimalist logo";
 ```
 
-### `element.dataset`
+---
 
-Description: Accesses `data-*` attributes as an object.
+## 9. Data Attributes
 
-Parameters:
+### `element.dataset.attributeName`
 
-- None (property)
+Accesses custom `data-*` attributes via the `dataset` property. Attribute name is camelCased.
 
-Code example:
+- HTML: `data-version-number="3.0"` → JS: `element.dataset.versionNumber`
 
-```javascript
-// console.log(logo.dataset.versionNumber);
+```js
+console.log(logo.dataset.versionNumber);
 ```
 
-## 6) Position, Scroll, and Viewport
+---
 
-### `element.getBoundingClientRect()`
-
-Description: Returns size and position of an element relative to the viewport.
-
-Parameters:
-
-- None
-
-Code example:
-
-```javascript
-const s1coords = section1.getBoundingClientRect();
-```
-
-### `window.pageXOffset`
-
-Description: Horizontal scroll distance (pixels) from document left.
-
-Parameters:
-
-- None (property)
-
-Code example:
-
-```javascript
-// window.pageXOffset
-```
-
-### `window.pageYOffset`
-
-Description: Vertical scroll distance (pixels) from document top.
-
-Parameters:
-
-- None (property)
-
-Code example:
-
-```javascript
-// window.pageYOffset
-```
-
-### `window.pageXOffset` and `window.pageYOffset` vs viewport
-
-Description: `pageXOffset/pageYOffset` tell how far the document has been scrolled. Viewport tells what area is currently visible.
-
-Parameters:
-
-- None (properties)
-
-Code example:
-
-```javascript
-// console.log('Current scroll (X/Y)', window.pageXOffset, pageYOffset);
-```
-
-Difference summary:
-
-- Viewport: visible window area.
-- `pageXOffset/pageYOffset`: scroll position from document origin.
-- If you scroll down, viewport size usually stays the same, but `pageYOffset` increases.
-
-### `window.scrollTo(x, y)` and `window.scrollTo(options)`
-
-Description: Scrolls document to exact coordinates.
-
-Parameters:
-
-- `x` (`number`), `y` (`number`), or
-- `options` (`object`): `{ left, top, behavior }`
-
-Code example:
-
-```javascript
-// window.scrollTo({
-//   left: s1coords.x + window.pageXOffset,
-//   top: s1coords.y + window.pageYOffset,
-//   behavior: 'smooth',
-// });
-```
+## 10. Smooth Scrolling
 
 ### `element.scrollIntoView(options)`
 
-Description: Scrolls so the element becomes visible.
+Scrolls the page so the element is visible in the viewport.
 
-Parameters:
+The viewport is the visible area of a web page in a browser window. It's the region where your content is displayed and interactive.
 
-- `options` (`object`): e.g., `{ behavior: 'smooth' }`
+**Key concepts**:
 
-Code example:
+`Desktop viewport` : The area bounded by the browser window (excluding scrollbars, address bar, etc.)
 
-```javascript
-section1.scrollIntoView({ behavior: 'smooth' });
+`Mobile viewport` : Typically narrower than the device's physical width—usually between 320px–768px wide
+
+`Viewport meta tag` : Needed in HTML to control how pages render on mobile devices:
+
+**Common uses in CSS**:
+
+`Viewport units` : vw (viewport width), vh (viewport height), vmin, vmax for responsive sizing
+
+`Media queries` : Detect viewport width to apply different styles
+
+`Example` : If your browser window is 1200px wide, that's your desktop viewport. On a phone at 375px wide, that's the mobile viewport. Content reflows or scales based on the viewport size.
+
+- **Parameter**: `options` object:
+  - `behavior`: `'smooth'` for animated scroll, `'auto'` for instant
+
+```js
+const section1 = document.querySelector("#section--1");
+const btnScrollTo = document.querySelector(".btn--scroll-to");
+
+btnScrollTo.addEventListener("click", function () {
+  section1.scrollIntoView({ behavior: "smooth" });
+});
 ```
 
-## 7) Console and Globals Used
+---
 
-### `console.log(...values)`
+### `window.scrollTo(options)` (older approach)
 
-Description: Prints values to DevTools console for debugging.
+Scrolls the window to a specific coordinate.
 
-Parameters:
-
-- Any number of values.
-
-Code example:
-
-```javascript
-// console.log(s1coords);
+```js
+window.scrollTo({
+  left: s1coords.x + window.pageXOffset,
+  top: s1coords.y + window.pageYOffset,
+  behavior: "smooth",
+});
 ```
 
-### `window`
+---
 
-Description: Global browser object for page-level APIs (scroll, viewport, etc.).
+### `window.pageXOffset` / `window.pageYOffset`
 
-Parameters:
+Returns how many pixels the document has been scrolled horizontally and vertically.
 
-- Not a function (global object)
-
-Code example:
-
-```javascript
-// window.scrollTo(...)
+```js
+console.log("Current scroll (X/Y)", window.pageXOffset, pageYOffset);
 ```
 
-### `document`
+---
 
-Description: Global object representing the HTML document.
+## 11. getBoundingClientRect
 
-Parameters:
+### `element.getBoundingClientRect()`
 
-- Not a function (global object)
+Returns a `DOMRect` object with the element's size and position **relative to the viewport**.
 
-Code example:
+- **Returns**: Object with `top`, `left`, `right`, `bottom`, `width`, `height`, `x`, `y`
 
-```javascript
-const header = document.querySelector('.header');
+```js
+const s1coords = section1.getBoundingClientRect();
+console.log(s1coords);
+// { top: 620, left: 0, width: 1440, height: 900, ... }
+
+// Add scroll offset to get absolute page position:
+const absoluteTop = s1coords.top + window.pageYOffset;
 ```
 
-## 8) Custom Functions in Your File
+---
 
-### `openModal(e)`
+## 12. Event Propagation and stopPropagation
 
-Description: Opens modal and overlay.
+### Event Bubbling
 
-Parameters:
+By default, events **bubble up** the DOM tree — a click on a child element also triggers click handlers on all ancestor elements.
 
-- `e` (`Event`): Used for `preventDefault()`.
+- `e.target` — The element that **originally triggered** the event
+- `e.currentTarget` — The element the **current handler** is attached to (`=== this`)
 
-Code example:
+```js
+document.querySelector(".nav__link").addEventListener("click", function (e) {
+  console.log("LINK", e.target, e.currentTarget);
+  console.log(this === e.currentTarget); // true
+});
 
-```javascript
-const openModal = function (e) {
-  e.preventDefault();
-  modal.classList.remove('hidden');
-  overlay.classList.remove('hidden');
-};
+document.querySelector(".nav__links").addEventListener("click", function (e) {
+  console.log("CONTAINER", e.target, e.currentTarget);
+});
+
+document.querySelector(".nav").addEventListener("click", function (e) {
+  console.log("NAV", e.target, e.currentTarget);
+});
 ```
 
-### `closeModal()`
+---
 
-Description: Closes modal and overlay.
+### `e.stopPropagation()`
 
-Parameters:
+Stops the event from bubbling further up the DOM tree. Handlers on ancestor elements will **not** be called.
 
-- None
-
-Code example:
-
-```javascript
-const closeModal = function () {
-  modal.classList.add('hidden');
-  overlay.classList.add('hidden');
-};
+```js
+document.querySelector(".nav__link").addEventListener("click", function (e) {
+  this.style.backgroundColor = randomColor();
+  e.stopPropagation(); // prevents .nav__links and .nav handlers from firing
+});
 ```
+
+---
+
+## 13. setTimeout
+
+### `setTimeout(callback, delay)`
+
+Executes a function **once** after a specified delay (in milliseconds).
+
+- **Parameters**:
+  - `callback` — Function to run after the delay
+  - `delay` — Time in milliseconds
+
+```js
+setTimeout(() => h1.removeEventListener("mouseenter", con), 3000);
+// Removes the event listener after 3 seconds
+```
+
+---
+
+## 14. removeEventListener
+
+### `element.removeEventListener(event, handler)`
+
+Removes a previously attached event listener. The **exact same function reference** must be passed.
+
+- **Parameters**:
+  - `event` — Event name string
+  - `handler` — The **same named function** that was passed to `addEventListener`
+
+> ⚠️ Anonymous functions (arrow functions defined inline) **cannot** be removed — always use a named function reference.
+
+```js
+const h1 = document.querySelector("h1");
+
+function con(e) {
+  console.log("mouse clicked");
+}
+
+h1.addEventListener("mouseenter", con);
+
+// Remove after 3 seconds
+setTimeout(() => h1.removeEventListener("mouseenter", con), 3000);
+```
+
+---
+
+_Generated from `script.js` — Bankist DOM Manipulation Practice_
