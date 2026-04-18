@@ -164,3 +164,43 @@ btnScrollTo.addEventListener('click', function (e) {
 
   section1.scrollIntoView({ behavior: 'smooth' });
 });
+
+const h1 = document.querySelector('h1');
+function con(e) {
+  console.log('mouse clicked');
+}
+h1.addEventListener('mouseenter', con);
+setTimeout(() => h1.removeEventListener('mouseenter', con), 3000);
+
+const randomInt = (min, max) =>
+  Math.trunc(Math.random() * (max - min + 1) + min);
+
+const randomColor = () =>
+  `rgb(${randomInt(0, 255)},${randomInt(0, 255)}, ${randomInt(0, 255)})`;
+
+document.querySelector('.nav__link').addEventListener('click', function (e) {
+  this.style.backgroundColor = randomColor();
+  console.log('LINK', e.target, e.currentTarget);
+  console.log(this === e.currentTarget);
+
+  // Stop propogation
+  e.stopPropagation();
+});
+
+document.querySelector('.nav__links').addEventListener('click', function (e) {
+  this.style.backgroundColor = randomColor();
+  console.log('CONTAINER', e.target, e.currentTarget);
+  console.log(this === e.currentTarget);
+});
+
+document.querySelector('.nav').addEventListener(
+  'click',
+  function (e) {
+    this.style.backgroundColor = randomColor();
+    console.log('NAV', e.target, e.currentTarget);
+    console.log(this === e.currentTarget);
+  },
+  true, //      ⬇️
+); //          ⬇️
+//             ⬇️
+// here true - means that the event listener will no longer listen to bubbling event and will only listen to capturing event, i have attached an image in the img folder for this dom explaination, refer to that
