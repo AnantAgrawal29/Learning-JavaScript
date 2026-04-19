@@ -84,6 +84,30 @@ btnScrollTo.addEventListener('click', function (e) {
   section1.scrollIntoView({ behavior: 'smooth' });
 });
 
+/////////////////////////////////////
+// Page Navigation
+
+// document.querySelectorAll('.nav__link').forEach(function (el) {
+//   el.addEventListener('click', function (e) {
+//     e.preventDefault();
+//     const id = this.getAttribute('href');
+//     document.querySelector(id).scrollIntoView({ behaviour: 'smooth' });
+//   });
+// });
+
+// Event Delegation - not attaching the same event handler function to multiple elements link before in function(el)
+
+// 1.  Add event listener to common parent element
+// 2. Determine what element originated the event
+
+document.querySelector('.nav__links').addEventListener('click', function (e) {
+  e.preventDefault();
+  if (e.target.classList.contains('nav__link')) {
+    const id = e.target.getAttribute('href');
+    document.querySelector(id).scrollIntoView({ behavior: 'smooth' });
+  }
+});
+
 ////////////////////////////////////
 
 // console.log(document.documentElement);
@@ -103,7 +127,7 @@ btnScrollTo.addEventListener('click', function (e) {
 const message = document.createElement('div');
 message.classList.add('cookie-message');
 message.innerHTML =
-  'We use cookied for improved functionality and analytics. <button class="btn btn--close-cookie">Got it!</button>';
+  'We use cookies for improved functionality and analytics. <button class="btn btn--close-cookie">Got it!</button>';
 
 // only inserted once
 // header.prepend(message);
@@ -123,7 +147,7 @@ cookieButton.addEventListener('click', function () {
 });
 
 message.style.backgroundColor = '#37383d';
-message.style.width = '103.1%';
+message.style.width = '103.5%';
 
 // to get style from css files
 // console.log(getComputedStyle(message).color);
@@ -204,26 +228,44 @@ message.style.height =
 //             ⬇️
 // here true - means that the event listener will no longer listen to bubbling event and will only listen to capturing event, i have attached an image in the img folder for this dom explaination, refer to that
 
-/////////////////////////////////////
-// Page Navigation
+// DOM Traversing
+const h1 = document.querySelector('h1');
 
-// document.querySelectorAll('.nav__link').forEach(function (el) {
-//   el.addEventListener('click', function (e) {
-//     e.preventDefault();
-//     const id = this.getAttribute('href');
-//     document.querySelector(id).scrollIntoView({ behaviour: 'smooth' });
-//   });
-// });
+// Going downwards: child
+// console.log(h1.querySelectorAll('.highlight'));
+// console.log(h1.childNodes);
+// console.log(h1.children);
+// console.log(h1.firstChild);
+// console.log(h1.firstElementChild); // span element
+// h1.firstElementChild.style.color = 'white';
+// h1.lastElementChild.style.color = 'black';
+// console.log(h1.closest('.header'));
 
-// Event Delegation - not attaching the same event handler function to multiple elements link before in function(el)
+// Going upwards: parents
+// console.log(h1.parentNode);
+// console.log(h1.parentElement);
 
-// 1.  Add event listener to common parent element
-// 2. Determine what element originated the event
+// Going Sideways: siblings
+// console.log(h1.nextElementSibling);
+// console.log(h1.nextSibling);
+// console.log(h1.previousSibling);
+// console.log(h1.previousElementSibling);
 
-document.querySelector('.nav__links').addEventListener('click', function (e) {
-  e.preventDefault();
-  if (e.target.classList.contains('nav__link')) {
-    const id = e.target.getAttribute('href');
-    document.querySelector(id).scrollIntoView({ behavior: 'smooth' });
-  }
-});
+document
+  .querySelector('.operations__tab-container')
+  .addEventListener('click', function (e) {
+    const tab = e.target;
+    if (e.target.classList.contains('btn')) {
+      const tabContent = document.querySelector(
+        `.operations__content--${tab.dataset.tab}`,
+      );
+      const currentTab = document.querySelector('.operations__tab--active');
+      const currentContent = document.querySelector(
+        '.operations__content--active',
+      );
+      currentTab.classList.remove('operations__tab--active');
+      currentContent.classList.remove('operations__content--active');
+      e.target.classList.add('operations__tab--active');
+      tabContent.classList.add('operations__content--active');
+    }
+  });
