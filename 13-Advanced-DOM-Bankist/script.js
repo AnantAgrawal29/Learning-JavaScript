@@ -10,6 +10,7 @@ const btnCloseModal = document.querySelector('.btn--close-modal');
 const btnsOpenModal = document.querySelectorAll('.btn--show-modal');
 const section1 = document.querySelector('#section--1');
 const btnScrollTo = document.querySelector('.btn--scroll-to');
+const nav = document.querySelector('.nav__links');
 
 const openModal = function (e) {
   e.preventDefault();
@@ -100,7 +101,7 @@ btnScrollTo.addEventListener('click', function (e) {
 // 1.  Add event listener to common parent element
 // 2. Determine what element originated the event
 
-document.querySelector('.nav__links').addEventListener('click', function (e) {
+nav.addEventListener('click', function (e) {
   e.preventDefault();
   if (e.target.classList.contains('nav__link')) {
     const id = e.target.getAttribute('href');
@@ -128,7 +129,6 @@ const message = document.createElement('div');
 message.classList.add('cookie-message');
 message.innerHTML =
   'We use cookies for improved functionality and analytics. <button class="btn btn--close-cookie">Got it!</button>';
-
 // only inserted once
 // header.prepend(message);
 header.append(message);
@@ -251,21 +251,46 @@ const h1 = document.querySelector('h1');
 // console.log(h1.previousSibling);
 // console.log(h1.previousElementSibling);
 
+// Tabbed Component
 document
   .querySelector('.operations__tab-container')
   .addEventListener('click', function (e) {
     const tab = e.target;
-    if (e.target.classList.contains('btn')) {
-      const tabContent = document.querySelector(
-        `.operations__content--${tab.dataset.tab}`,
-      );
-      const currentTab = document.querySelector('.operations__tab--active');
-      const currentContent = document.querySelector(
-        '.operations__content--active',
-      );
-      currentTab.classList.remove('operations__tab--active');
-      currentContent.classList.remove('operations__content--active');
-      e.target.classList.add('operations__tab--active');
-      tabContent.classList.add('operations__content--active');
-    }
+
+    if (!e.target.classList.contains('btn')) return;
+
+    const tabContent = document.querySelector(
+      `.operations__content--${tab.dataset.tab}`,
+    );
+    const currentTab = document.querySelector('.operations__tab--active');
+    const currentContent = document.querySelector(
+      '.operations__content--active',
+    );
+
+    // removing active classes from current active elements
+    currentTab.classList.remove('operations__tab--active');
+    currentContent.classList.remove('operations__content--active');
+
+    // adding active classes to clicked tab
+    e.target.classList.add('operations__tab--active');
+    tabContent.classList.add('operations__content--active');
   });
+
+// Bluring nav on mouse hover on nav link
+
+function changeBlur(e) {
+  if (e.target.classList.contains('nav__link')) {
+    const link = e.target;
+    const siblings = link.closest('.nav').querySelectorAll('.nav__link');
+    const logo = link.closest('.nav').querySelector('img');
+    console.log(siblings);
+
+    siblings.forEach(el => {
+      if (el !== link) el.style.opacity = this;
+    });
+    logo.style.opacity = this;
+  }
+}
+
+nav.addEventListener('mouseover', changeBlur.bind(0.5));
+nav.addEventListener('mouseout', changeBlur.bind(1));
