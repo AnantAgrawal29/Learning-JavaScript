@@ -11,6 +11,7 @@ const btnsOpenModal = document.querySelectorAll('.btn--show-modal');
 const section1 = document.querySelector('#section--1');
 const btnScrollTo = document.querySelector('.btn--scroll-to');
 const nav = document.querySelector('.nav');
+const allSections = document.querySelectorAll('.section');
 
 const openModal = function (e) {
   e.preventDefault();
@@ -251,13 +252,14 @@ nav.addEventListener('mouseover', changeBlur.bind(0.5));
 nav.addEventListener('mouseout', changeBlur.bind(1));
 
 // Sticky Navigation
-const initialCoords = section1.getBoundingClientRect();
+// const initialCoords = section1.getBoundingClientRect();
 
-window.addEventListener('scroll', function () {
-  if (window.scrollY > initialCoords.y) nav.classList.add('sticky');
-  else nav.classList.remove('sticky');
-});
+// window.addEventListener('scroll', function () {
+//   if (window.scrollY > initialCoords.y) nav.classList.add('sticky');
+//   else nav.classList.remove('sticky');
+// });
 
+const navHeight = nav.getBoundingClientRect().height;
 // Intersection Obeserver API
 const stickyNav = function (entries) {
   const [entry] = entries;
@@ -268,6 +270,27 @@ const stickyNav = function (entries) {
 const headerObserver = new IntersectionObserver(stickyNav, {
   root: null,
   threshold: 0,
-  rootMargin: '-90px', // trigger just as nav would overlap
+  rootMargin: `-${navHeight}px`, // trigger just as nav would overlap
 });
 headerObserver.observe(header);
+
+// Section Revealing as you scroll
+function revealSection(entries, observer) {
+  entries.forEach(entry => {
+    // console.log(entry);
+    if (!entry.isIntersecting) return;
+    entry.target.classList.remove('section--hidden');
+    observer.unobserve(entry.target);
+  });
+  // console.log(entries);
+}
+
+const sectionObeserver = new IntersectionObserver(revealSection, {
+  root: null,
+  threshold: 0.15,
+});
+
+allSections.forEach(section => {
+  sectionObeserver.observe(section);
+  section.classList.add('section--hidden');
+});
