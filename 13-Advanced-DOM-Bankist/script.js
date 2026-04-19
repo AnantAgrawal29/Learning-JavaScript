@@ -294,3 +294,26 @@ allSections.forEach(section => {
   sectionObeserver.observe(section);
   section.classList.add('section--hidden');
 });
+
+// Lazy Loading Images
+
+const imgTargets = document.querySelectorAll('img[data-src]');
+const imageObserver = new IntersectionObserver(
+  function (entries, observer) {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.src = entry.target.dataset.src;
+      entry.target.addEventListener('load', function () {
+        entry.target.classList.remove('lazy-img');
+      });
+      observer.unobserve(entry.target);
+    });
+  },
+  {
+    root: null,
+    threshold: 0,
+  },
+);
+imgTargets.forEach(img => {
+  imageObserver.observe(img);
+});
