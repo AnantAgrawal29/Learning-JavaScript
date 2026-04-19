@@ -16,6 +16,7 @@
 - [12. Event Propagation and stopPropagation](#12-event-propagation-and-stoppropagation)
 - [13. setTimeout](#13-settimeout)
 - [14. removeEventListener](#14-removeeventlistener)
+- [15. Intersection Observer API](#15-intersection-observer-api)
 
 ---
 
@@ -29,9 +30,9 @@ Selects the **first** element that matches the given CSS selector.
 - **Returns**: The first matching `Element`, or `null` if not found
 
 ```js
-const modal = document.querySelector(".modal");
-const section1 = document.querySelector("#section--1");
-const h1 = document.querySelector("h1");
+const modal = document.querySelector('.modal');
+const section1 = document.querySelector('#section--1');
+const h1 = document.querySelector('h1');
 ```
 
 ---
@@ -44,8 +45,8 @@ Selects **all** elements matching the CSS selector and returns a static `NodeLis
 - **Returns**: A `NodeList` of all matching elements
 
 ```js
-const allSections = document.querySelectorAll(".section");
-const btnsOpenModal = document.querySelectorAll(".btn--show-modal");
+const allSections = document.querySelectorAll('.section');
+const btnsOpenModal = document.querySelectorAll('.btn--show-modal');
 ```
 
 ---
@@ -58,7 +59,7 @@ Returns a **live** `HTMLCollection` of elements with the given tag name. Updates
 - **Returns**: A live `HTMLCollection`
 
 ```js
-const allButtons = document.getElementsByTagName("button");
+const allButtons = document.getElementsByTagName('button');
 ```
 
 ---
@@ -71,7 +72,7 @@ Returns a **live** `HTMLCollection` of elements with the given class name.
 - **Returns**: A live `HTMLCollection`
 
 ```js
-const btns = document.getElementsByClassName("btn");
+const btns = document.getElementsByClassName('btn');
 ```
 
 ---
@@ -88,11 +89,11 @@ Attaches an event handler to an element.
 - **Returns**: `undefined`
 
 ```js
-btnCloseModal.addEventListener("click", closeModal);
-overlay.addEventListener("click", closeModal);
+btnCloseModal.addEventListener('click', closeModal);
+overlay.addEventListener('click', closeModal);
 
-document.addEventListener("keydown", function (e) {
-  if (e.key === "Escape" && !modal.classList.contains("hidden")) {
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
     closeModal();
   }
 });
@@ -107,8 +108,8 @@ document.addEventListener("keydown", function (e) {
 Adds one or more class names to the element.
 
 ```js
-modal.classList.add("hidden");
-logo.classList.add("c");
+modal.classList.add('hidden');
+logo.classList.add('c');
 ```
 
 ---
@@ -118,8 +119,8 @@ logo.classList.add("c");
 Removes one or more class names from the element.
 
 ```js
-modal.classList.remove("hidden");
-logo.classList.remove("c");
+modal.classList.remove('hidden');
+logo.classList.remove('c');
 ```
 
 ---
@@ -129,7 +130,7 @@ logo.classList.remove("c");
 Adds the class if absent, removes it if present.
 
 ```js
-logo.classList.toggle("c");
+logo.classList.toggle('c');
 ```
 
 ---
@@ -139,7 +140,7 @@ logo.classList.toggle("c");
 Returns `true` if the element has the class, otherwise `false`.
 
 ```js
-if (!modal.classList.contains("hidden")) {
+if (!modal.classList.contains('hidden')) {
   closeModal();
 }
 ```
@@ -156,8 +157,8 @@ Creates a new HTML element in memory (not yet inserted into DOM).
 - **Returns**: A new `HTMLElement`
 
 ```js
-const message = document.createElement("div");
-message.classList.add("cookie-message");
+const message = document.createElement('div');
+message.classList.add('cookie-message');
 message.innerHTML =
   'We use cookies. <button class="btn--close-cookie">Got it!</button>';
 ```
@@ -225,8 +226,8 @@ header.append(message.cloneNode(true));
 Removes the element from the DOM entirely.
 
 ```js
-const cookieButton = document.querySelector(".btn--close-cookie");
-cookieButton.addEventListener("click", function () {
+const cookieButton = document.querySelector('.btn--close-cookie');
+cookieButton.addEventListener('click', function () {
   message.remove();
 });
 ```
@@ -240,10 +241,10 @@ cookieButton.addEventListener("click", function () {
 Gets or sets an **inline** CSS style on an element. Use camelCase for property names.
 
 ```js
-message.style.backgroundColor = "#37383d";
-message.style.width = "120%";
+message.style.backgroundColor = '#37383d';
+message.style.width = '120%';
 message.style.height =
-  Number.parseFloat(getComputedStyle(message).height, 10) + 40 + "px";
+  Number.parseFloat(getComputedStyle(message).height, 10) + 40 + 'px';
 ```
 
 ---
@@ -253,7 +254,7 @@ message.style.height =
 Sets a CSS custom property (variable) or any CSS property by string name.
 
 ```js
-document.documentElement.style.setProperty("--color-primary", "orangered");
+document.documentElement.style.setProperty('--color-primary', 'orangered');
 ```
 
 ---
@@ -273,7 +274,7 @@ console.log(getComputedStyle(message).height);
 
 // Use it to calculate new heights
 message.style.height =
-  Number.parseFloat(getComputedStyle(message).height, 10) + 40 + "px";
+  Number.parseFloat(getComputedStyle(message).height, 10) + 40 + 'px';
 ```
 
 ---
@@ -285,8 +286,8 @@ message.style.height =
 Returns the value of a specified attribute on the element, including **non-standard** attributes.
 
 ```js
-console.log(logo.getAttribute("designer")); // custom attribute
-console.log(link.getAttribute("href")); // relative path
+console.log(logo.getAttribute('designer')); // custom attribute
+console.log(link.getAttribute('href')); // relative path
 ```
 
 ---
@@ -296,7 +297,7 @@ console.log(link.getAttribute("href")); // relative path
 Sets the value of an attribute. Creates it if it doesn't exist.
 
 ```js
-logo.setAttribute("company", "Bankist");
+logo.setAttribute('company', 'Bankist');
 ```
 
 ---
@@ -310,7 +311,7 @@ console.log(logo.alt);
 console.log(logo.src); // absolute URL
 console.log(logo.className);
 
-logo.alt = "Beautiful minimalist logo";
+logo.alt = 'Beautiful minimalist logo';
 ```
 
 ---
@@ -357,11 +358,11 @@ The viewport is the visible area of a web page in a browser window. It's the reg
   - `behavior`: `'smooth'` for animated scroll, `'auto'` for instant
 
 ```js
-const section1 = document.querySelector("#section--1");
-const btnScrollTo = document.querySelector(".btn--scroll-to");
+const section1 = document.querySelector('#section--1');
+const btnScrollTo = document.querySelector('.btn--scroll-to');
 
-btnScrollTo.addEventListener("click", function () {
-  section1.scrollIntoView({ behavior: "smooth" });
+btnScrollTo.addEventListener('click', function () {
+  section1.scrollIntoView({ behavior: 'smooth' });
 });
 ```
 
@@ -375,7 +376,7 @@ Scrolls the window to a specific coordinate.
 window.scrollTo({
   left: s1coords.x + window.pageXOffset,
   top: s1coords.y + window.pageYOffset,
-  behavior: "smooth",
+  behavior: 'smooth',
 });
 ```
 
@@ -386,7 +387,7 @@ window.scrollTo({
 Returns how many pixels the document has been scrolled horizontally and vertically.
 
 ```js
-console.log("Current scroll (X/Y)", window.pageXOffset, pageYOffset);
+console.log('Current scroll (X/Y)', window.pageXOffset, pageYOffset);
 ```
 
 ---
@@ -420,17 +421,17 @@ By default, events **bubble up** the DOM tree — a click on a child element als
 - `e.currentTarget` — The element the **current handler** is attached to (`=== this`)
 
 ```js
-document.querySelector(".nav__link").addEventListener("click", function (e) {
-  console.log("LINK", e.target, e.currentTarget);
+document.querySelector('.nav__link').addEventListener('click', function (e) {
+  console.log('LINK', e.target, e.currentTarget);
   console.log(this === e.currentTarget); // true
 });
 
-document.querySelector(".nav__links").addEventListener("click", function (e) {
-  console.log("CONTAINER", e.target, e.currentTarget);
+document.querySelector('.nav__links').addEventListener('click', function (e) {
+  console.log('CONTAINER', e.target, e.currentTarget);
 });
 
-document.querySelector(".nav").addEventListener("click", function (e) {
-  console.log("NAV", e.target, e.currentTarget);
+document.querySelector('.nav').addEventListener('click', function (e) {
+  console.log('NAV', e.target, e.currentTarget);
 });
 ```
 
@@ -441,7 +442,7 @@ document.querySelector(".nav").addEventListener("click", function (e) {
 Stops the event from bubbling further up the DOM tree. Handlers on ancestor elements will **not** be called.
 
 ```js
-document.querySelector(".nav__link").addEventListener("click", function (e) {
+document.querySelector('.nav__link').addEventListener('click', function (e) {
   this.style.backgroundColor = randomColor();
   e.stopPropagation(); // prevents .nav__links and .nav handlers from firing
 });
@@ -460,7 +461,7 @@ Executes a function **once** after a specified delay (in milliseconds).
   - `delay` — Time in milliseconds
 
 ```js
-setTimeout(() => h1.removeEventListener("mouseenter", con), 3000);
+setTimeout(() => h1.removeEventListener('mouseenter', con), 3000);
 // Removes the event listener after 3 seconds
 ```
 
@@ -479,18 +480,166 @@ Removes a previously attached event listener. The **exact same function referenc
 > ⚠️ Anonymous functions (arrow functions defined inline) **cannot** be removed — always use a named function reference.
 
 ```js
-const h1 = document.querySelector("h1");
+const h1 = document.querySelector('h1');
 
 function con(e) {
-  console.log("mouse clicked");
+  console.log('mouse clicked');
 }
 
-h1.addEventListener("mouseenter", con);
+h1.addEventListener('mouseenter', con);
 
 // Remove after 3 seconds
-setTimeout(() => h1.removeEventListener("mouseenter", con), 3000);
+setTimeout(() => h1.removeEventListener('mouseenter', con), 3000);
 ```
 
 ---
 
-_Generated from `script.js` — Bankist DOM Manipulation Practice_
+## 15. Intersection Observer API
+
+Watches for when an element **enters or exits the viewport** (or a specified root element). Fires a callback when visibility crosses a defined threshold — without needing scroll event listeners.
+
+### `new IntersectionObserver(callback, options)`
+
+Creates a new observer instance.
+
+- **Parameters**:
+  - `callback` — Function called whenever the observed element crosses a threshold; receives `entries` (array of `IntersectionObserverEntry`) and the `observer` itself
+  - `options` — Configuration object (see below)
+- **Returns**: An `IntersectionObserver` instance
+
+---
+
+### Options
+
+| Option       | Type               | Description                                                                                     |
+| ------------ | ------------------ | ----------------------------------------------------------------------------------------------- |
+| `root`       | Element or `null`  | The reference container. `null` uses the **viewport**                                           |
+| `threshold`  | Number or Number[] | Percentage(s) of visibility at which the callback fires. `0.1` = 10%, `1` = 100%                |
+| `rootMargin` | String             | Margin around the root (like CSS shorthand). Shrinks/expands the detection area. e.g. `'-90px'` |
+
+---
+
+### `observer.observe(targetElement)`
+
+Starts watching the given element.
+
+```js
+observer.observe(section1);
+```
+
+---
+
+### `observer.unobserve(targetElement)`
+
+Stops watching a specific element (useful for one-time triggers like lazy loading).
+
+```js
+observer.unobserve(entry.target);
+```
+
+---
+
+### Full Setup Example
+
+```js
+const obsCallback = function (entries, observer) {
+  entries.forEach(entry => {
+    console.log(entry);
+  });
+};
+
+const obsOptions = {
+  root: null, // use the viewport
+  threshold: 0.1, // fire when 10% of the target is visible
+};
+
+const observer = new IntersectionObserver(obsCallback, obsOptions);
+observer.observe(section1);
+```
+
+**How it flows:**
+
+```
+User scrolls → section1 crosses 10% visibility → obsCallback fires → entry logged
+```
+
+---
+
+### `IntersectionObserverEntry` Properties
+
+Each `entry` in the callback contains:
+
+| Property                   | Description                                                |
+| -------------------------- | ---------------------------------------------------------- |
+| `entry.isIntersecting`     | `true` if the element is currently visible within the root |
+| `entry.target`             | The observed DOM element                                   |
+| `entry.intersectionRatio`  | The fraction (0–1) of the element currently visible        |
+| `entry.boundingClientRect` | The element's size/position (like `getBoundingClientRect`) |
+
+---
+
+### Real-World Use Cases
+
+**Sticky navbar** — hide/show nav when the hero section scrolls out:
+
+```js
+const header = document.querySelector('.header');
+const nav = document.querySelector('.nav');
+const navHeight = nav.getBoundingClientRect().height;
+
+const stickyNav = function (entries) {
+  const [entry] = entries;
+  if (!entry.isIntersecting) nav.classList.add('sticky');
+  else nav.classList.remove('sticky');
+};
+
+const headerObserver = new IntersectionObserver(stickyNav, {
+  root: null,
+  threshold: 0,
+  rootMargin: `-${navHeight}px`, // trigger just as nav would overlap
+});
+
+headerObserver.observe(header);
+```
+
+---
+
+**Lazy loading images** — load full image only when near viewport:
+
+```js
+const imgTargets = document.querySelectorAll('img[data-src]');
+
+const loadImg = function (entries, observer) {
+  const [entry] = entries;
+  if (!entry.isIntersecting) return;
+
+  entry.target.src = entry.target.dataset.src; // swap in real src
+  entry.target.addEventListener('load', () =>
+    entry.target.classList.remove('lazy-img'),
+  );
+  observer.unobserve(entry.target); // stop watching once loaded
+};
+
+const imgObserver = new IntersectionObserver(loadImg, {
+  root: null,
+  threshold: 0,
+  rootMargin: '200px', // start loading 200px before it enters view
+});
+
+imgTargets.forEach(img => imgObserver.observe(img));
+```
+
+---
+
+**Threshold as an array** — fire at multiple visibility points:
+
+```js
+const obsOptions = {
+  root: null,
+  threshold: [0, 0.25, 0.5, 0.75, 1], // fires 5 times as element scrolls in
+};
+```
+
+> ⚠️ Unlike scroll event listeners, the Intersection Observer is **non-blocking** — it runs asynchronously and doesn't hurt performance even with many observed elements.
+
+---

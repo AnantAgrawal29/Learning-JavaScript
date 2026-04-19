@@ -185,8 +185,8 @@ document.querySelector('.nav__links').addEventListener('click', function (e) {
 //             ⬇️
 // here true - means that the event listener will no longer listen to bubbling event and will only listen to capturing event, i have attached an image in the img folder for this dom explaination, refer to that
 
-// DOM Traversing
 const h1 = document.querySelector('h1');
+// DOM Traversing
 
 // Going downwards: child
 // console.log(h1.querySelectorAll('.highlight'));
@@ -257,3 +257,17 @@ window.addEventListener('scroll', function () {
   if (window.scrollY > initialCoords.y) nav.classList.add('sticky');
   else nav.classList.remove('sticky');
 });
+
+// Intersection Obeserver API
+const stickyNav = function (entries) {
+  const [entry] = entries;
+  if (!entry.isIntersecting) nav.classList.add('sticky');
+  else nav.classList.remove('sticky');
+};
+
+const headerObserver = new IntersectionObserver(stickyNav, {
+  root: null,
+  threshold: 0,
+  rootMargin: '-90px', // trigger just as nav would overlap
+});
+headerObserver.observe(header);
