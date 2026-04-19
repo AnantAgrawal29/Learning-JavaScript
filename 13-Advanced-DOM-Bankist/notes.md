@@ -17,6 +17,24 @@
 - [13. setTimeout](#13-settimeout)
 - [14. removeEventListener](#14-removeeventlistener)
 - [15. Intersection Observer API](#15-intersection-observer-api)
+- [16. DOM Traversing](#16-dom-traversing)
+- [17. Event Delegation](#17-event-delegation)
+- [18. closest()](#18-closest)
+- [19. bind() — Passing Arguments to Event Handlers](#19-bind--passing-arguments-to-event-handlers)
+- [20. insertAdjacentHTML](#20-insertadjacenthtml)
+- [21. mouseover and mouseout Events](#21-mouseover-and-mouseout-events)
+- [22. Keyboard Navigation (ArrowLeft / ArrowRight)](#22-keyboard-navigation-arrowleft--arrowright)
+- [23. Tabbed Component Pattern](#23-tabbed-component-pattern)
+- [24. Slider Component Pattern](#24-slider-component-pattern)
+- [16. Event Delegation](#16-event-delegation)
+- [17. DOM Traversing](#17-dom-traversing)
+- [18. Function.prototype.bind()](#18-functionprototypebind)
+- [19. Mouse Events — mouseover and mouseout](#19-mouse-events--mouseover-and-mouseout)
+- [20. e.preventDefault()](#20-epreventdefault)
+- [21. Event Capturing Phase](#21-event-capturing-phase)
+- [22. insertAdjacentHTML](#22-insertadjacenthtml)
+- [23. Tabbed Component Pattern](#23-tabbed-component-pattern)
+- [24. Slider Component Pattern](#24-slider-component-pattern)
 
 ---
 
@@ -641,5 +659,435 @@ const obsOptions = {
 ```
 
 > ⚠️ Unlike scroll event listeners, the Intersection Observer is **non-blocking** — it runs asynchronously and doesn't hurt performance even with many observed elements.
+
+---
+
+---
+
+## 16. DOM Traversing
+
+DOM traversing means navigating the DOM tree from a known element to its relatives — children, parents, or siblings — without querying the whole document.
+
+### Going Downwards (Children)
+
+```js
+h1.querySelectorAll('.highlight'); // all matching descendants (any depth)
+h1.childNodes; // all child nodes (incl. text, comments)
+h1.children; // live HTMLCollection of direct element children
+h1.firstChild; // first node (may be a text node)
+h1.firstElementChild; // first child that is an element
+h1.lastElementChild; // last child that is an element
+
+// Example — style first and last child:
+h1.firstElementChild.style.color = 'white';
+h1.lastElementChild.style.color = 'black';
+```
+
+---
+
+### Going Upwards (Parents)
+
+```js
+h1.parentNode; // immediate parent node
+h1.parentElement; // immediate parent element (usually same as parentNode)
+h1.closest('.header'); // nearest ancestor matching the selector (see Section 18)
+```
+
+---
+
+### Going Sideways (Siblings)
+
+Only **direct** siblings are accessible:
+
+```js
+h1.nextElementSibling; // next sibling that is an element
+h1.previousElementSibling; // previous sibling that is an element
+h1.nextSibling; // next sibling node (may be text node)
+h1.previousSibling; // previous sibling node (may be text node)
+```
+
+> 💡 To get **all** siblings, go up to the parent and then read `.children`:
+>
+> ```js
+> [...h1.parentElement.children].forEach(el => {
+>   if (el !== h1) el.style.opacity = 0.5;
+> });
+> ```
+
+---
+
+## 17. Event Delegation
+
+Instead of attaching the same event handler to many elements, attach **one handler to a common parent** and check which child triggered it using `e.target`.
+
+**Why use it:**
+
+- Better performance (one listener vs. many)
+- Works for elements added to the DOM dynamically later
+
+**Pattern:**
+
+1. Add event listener to the **parent**
+2. Check `e.target` to identify the clicked child
+3. Act only if it matches what you want
+
+```js
+// ❌ Without delegation — attaches N listeners
+document.querySelectorAll('.nav__link').forEach(function (el) {
+  el.addEventListener('click', function (e) {
+    e.preventDefault();
+    const id = this.getAttribute('href');
+    document.querySelector(id).scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// ✅ With delegation — one listener on the parent
+document.querySelector('.nav__links').addEventListener('click', function (e) {
+  e.preventDefault();
+  if (e.target.classList.contains('nav__link')) {
+    const id = e.target.getAttribute('href');
+    document.querySelector(id).scrollIntoView({ behavior: 'smooth' });
+  }
+});
+```
+
+> ⚠️ Always guard with an `if` check on `e.target` — clicks on the parent container itself (the gap between links) should be ignored.
+
+---
+
+## 18. closest()
+
+### `element.closest(selector)`
+
+Traverses **upwards** from the element through its ancestors and returns the **nearest** one that matches the CSS selector. The element itself is also checked.
+
+- **Parameter**: `selector` — A CSS selector string
+- **Returns**: The nearest matching ancestor `Element`, or `null` if none found
+
+Think of it as the **opposite of `querySelector`** — `querySelector` goes _down_, `closest()` goes _up_.
+
+```js
+// Find the nearest .nav ancestor of a clicked link
+const link = e.target;
+const nav = link.closest('.nav');
+
+// Find the nearest tab container
+const tab = e.target.closest('.operations__tab-container');
+```
+
+**Used in the nav blur effect:**
+
+```js
+function changeBlur(e) {
+  if (e.target.classList.contains('nav__link')) {
+    const link = e.target;
+    const siblings = link.closest('.nav').querySelectorAll('.nav__link');
+    const logo = link.closest('.nav').querySelector('img');
+    // ...
+  }
+}
+```
+
+> 💡 Combine `closest()` with event delegation: find the parent container from within a deeply nested click target.
+
+---
+
+## 19. bind() — Passing Arguments to Event Handlers
+
+### `function.bind(thisArg, ...args)`
+
+Returns a **new function** with `this` permanently set to `thisArg`. Any extra arguments are pre-filled (partial application).
+
+Used in event handlers when you need to pass a value but can't add extra parameters (since the browser always passes the event object as the only argument).
+
+- **Parameter**: `thisArg` — The value `this` will refer to inside the function
+- **Returns**: A new bound function
+
+```js
+// changeBlur uses `this` as the opacity value
+function changeBlur(e) {
+  if (e.target.classList.contains('nav__link')) {
+    const link = e.target;
+    const siblings = link.closest('.nav').querySelectorAll('.nav__link');
+    const logo = link.closest('.nav').querySelector('img');
+
+    siblings.forEach(el => {
+      if (el !== link) el.style.opacity = this; // `this` is the bound value
+    });
+    logo.style.opacity = this;
+  }
+}
+
+// bind() sets `this` to the opacity value we want
+nav.addEventListener('mouseover', changeBlur.bind(0.5)); // hover → dim others
+nav.addEventListener('mouseout', changeBlur.bind(1)); // leave → restore
+```
+
+**Alternative using a wrapper arrow function:**
+
+```js
+nav.addEventListener('mouseover', e => changeBlur(e, 0.5));
+```
+
+> ⚠️ `bind()` does **not** call the function immediately — it returns a new function. This is what makes it suitable for `addEventListener`.
+
+---
+
+## 20. insertAdjacentHTML
+
+### `element.insertAdjacentHTML(position, htmlString)`
+
+Parses and inserts an HTML string at a specified position relative to the element. Faster than setting `innerHTML` on the parent because it doesn't re-parse existing content.
+
+- **Parameters**:
+  - `position` — One of four string positions (see below)
+  - `htmlString` — A valid HTML string to insert
+- **Returns**: `undefined`
+
+**Position values:**
+
+| Position        | Where it inserts                              |
+| --------------- | --------------------------------------------- |
+| `'beforebegin'` | Before the element itself (as a prev sibling) |
+| `'afterbegin'`  | Inside the element, before its first child    |
+| `'beforeend'`   | Inside the element, after its last child      |
+| `'afterend'`    | After the element itself (as a next sibling)  |
+
+```js
+// Used in the slider to dynamically create dot buttons
+slides.forEach((_, i) => {
+  dotContainer.insertAdjacentHTML(
+    'beforeend',
+    `<button class="dots__dot" data-slide=${i}></button>`,
+  );
+});
+```
+
+> 💡 The `_` in `(_, i)` is a convention for "I don't need this parameter" — the slide element is unused, only the index `i` matters here.
+
+---
+
+## 21. mouseover and mouseout Events
+
+### `'mouseover'` / `'mouseout'`
+
+- `mouseover` — fires when the mouse **enters** an element or any of its children
+- `mouseout` — fires when the mouse **leaves** an element or any of its children
+
+These **bubble**, which makes them work with event delegation on a parent element.
+
+> Compare with `mouseenter` / `mouseleave` — those do **not** bubble and only fire on the element itself.
+
+```js
+nav.addEventListener('mouseover', changeBlur.bind(0.5));
+nav.addEventListener('mouseout', changeBlur.bind(1));
+```
+
+| Event        | Bubbles | Fires on children? |
+| ------------ | ------- | ------------------ |
+| `mouseover`  | ✅ Yes  | ✅ Yes             |
+| `mouseout`   | ✅ Yes  | ✅ Yes             |
+| `mouseenter` | ❌ No   | ❌ No              |
+| `mouseleave` | ❌ No   | ❌ No              |
+
+---
+
+## 22. Keyboard Navigation (ArrowLeft / ArrowRight)
+
+### `e.key` — Reading Specific Keys
+
+Inside a `keydown` listener, `e.key` gives the name of the pressed key as a string.
+
+```js
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowLeft') prevSlide();
+  if (e.key === 'ArrowRight') nextSlide();
+});
+```
+
+**Common key values:**
+
+| Key pressed | `e.key` value  |
+| ----------- | -------------- |
+| Left arrow  | `'ArrowLeft'`  |
+| Right arrow | `'ArrowRight'` |
+| Up arrow    | `'ArrowUp'`    |
+| Down arrow  | `'ArrowDown'`  |
+| Escape      | `'Escape'`     |
+| Enter       | `'Enter'`      |
+| Space       | `' '`          |
+
+> 💡 Always attach keyboard listeners to `document`, not a specific element, so they work regardless of what's focused.
+
+---
+
+## 23. Tabbed Component Pattern
+
+A tabbed component shows one content panel at a time based on which tab button is clicked. Uses event delegation + `data-*` attributes to link tabs to content.
+
+**Key techniques used:**
+
+- Event delegation on the tab container
+- `data-tab` attribute to identify which content panel to show
+- Removing the active class from the currently active tab/content before adding it to the new one
+
+```js
+document
+  .querySelector('.operations__tab-container')
+  .addEventListener('click', function (e) {
+    const tab = e.target;
+
+    // Guard: ignore clicks that aren't on a tab button
+    if (!e.target.classList.contains('btn')) return;
+
+    // Find the content panel linked to this tab via data-tab attribute
+    const tabContent = document.querySelector(
+      `.operations__content--${tab.dataset.tab}`,
+    );
+
+    // Get currently active tab and content
+    const currentTab = document.querySelector('.operations__tab--active');
+    const currentContent = document.querySelector(
+      '.operations__content--active',
+    );
+
+    // Deactivate current
+    currentTab.classList.remove('operations__tab--active');
+    currentContent.classList.remove('operations__content--active');
+
+    // Activate clicked tab and its content
+    e.target.classList.add('operations__tab--active');
+    tabContent.classList.add('operations__content--active');
+  });
+```
+
+**Flow:**
+
+```
+Click tab btn → read data-tab → find matching content panel
+  → remove active from old tab + content
+  → add active to new tab + content
+```
+
+---
+
+## 24. Slider Component Pattern
+
+A slider displays multiple slides side-by-side (off-screen) and moves them into view using `translateX`. Only the slide at position `0%` is visible.
+
+### Core Idea — `translateX` positioning
+
+Each slide is positioned using a percentage of its own width:
+
+```
+Slide 0: translateX(0%)    → visible
+Slide 1: translateX(100%)  → off-screen right
+Slide 2: translateX(200%)  → further right
+```
+
+When moving to slide 1:
+
+```
+Slide 0: translateX(-100%) → off-screen left
+Slide 1: translateX(0%)    → visible
+Slide 2: translateX(100%)  → off-screen right
+```
+
+### Implementation
+
+```js
+const slides = document.querySelectorAll('.slide');
+const btnRight = document.querySelector('.slider__btn--right');
+const btnLeft = document.querySelector('.slider__btn--left');
+const dotContainer = document.querySelector('.dots');
+
+let curSlide = 0;
+const maxSlide = slides.length - 1;
+
+// Position all slides based on current index
+function gotoSlide(slide) {
+  slides.forEach(
+    (s, i) => (s.style.transform = `translateX(${100 * (i - slide)}%)`),
+  );
+}
+
+function nextSlide() {
+  if (curSlide === maxSlide)
+    curSlide = 0; // wrap around
+  else curSlide++;
+  gotoSlide(curSlide);
+  activateDots(curSlide);
+}
+
+function prevSlide() {
+  if (curSlide === 0)
+    curSlide = maxSlide; // wrap around
+  else curSlide--;
+  gotoSlide(curSlide);
+  activateDots(curSlide);
+}
+
+// Button controls
+btnRight.addEventListener('click', nextSlide);
+btnLeft.addEventListener('click', prevSlide);
+
+// Keyboard controls
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowLeft') prevSlide();
+  if (e.key === 'ArrowRight') nextSlide();
+});
+```
+
+---
+
+### Dot Indicators
+
+Dots are created dynamically and linked to slides via `data-slide`. Event delegation handles dot clicks.
+
+```js
+// Create dots
+function createDots() {
+  slides.forEach((_, i) => {
+    dotContainer.insertAdjacentHTML(
+      'beforeend',
+      `<button class="dots__dot" data-slide="${i}"></button>`,
+    );
+  });
+}
+
+// Highlight the active dot
+function activateDots(slide) {
+  document
+    .querySelectorAll('.dots__dot')
+    .forEach(dot => dot.classList.remove('dots__dot--active'));
+
+  document
+    .querySelector(`.dots__dot[data-slide="${slide}"]`)
+    .classList.add('dots__dot--active');
+}
+
+// Click on a dot → jump to that slide
+dotContainer.addEventListener('click', function (e) {
+  if (e.target.classList.contains('dots__dot')) {
+    const { slide } = e.target.dataset; // destructure data-slide
+    gotoSlide(slide);
+    activateDots(slide);
+  }
+});
+
+// Initialize
+createDots();
+gotoSlide(0);
+activateDots(0);
+```
+
+**Techniques combined in this pattern:**
+
+- `translateX` for positioning
+- `insertAdjacentHTML` for dynamic dot creation
+- Event delegation for dot clicks
+- `data-*` attributes to link dots → slides
+- Keyboard events for arrow key navigation
+- Wrap-around logic with `curSlide` state
 
 ---
