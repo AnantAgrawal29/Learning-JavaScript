@@ -12,6 +12,7 @@ const section1 = document.querySelector('#section--1');
 const btnScrollTo = document.querySelector('.btn--scroll-to');
 const nav = document.querySelector('.nav');
 const allSections = document.querySelectorAll('.section');
+const dotContainer = document.querySelector('.dots');
 
 const openModal = function (e) {
   e.preventDefault();
@@ -292,7 +293,7 @@ const sectionObeserver = new IntersectionObserver(revealSection, {
 
 allSections.forEach(section => {
   sectionObeserver.observe(section);
-  section.classList.add('section--hidden');
+  // section.classList.add('section--hidden');
 });
 
 // Lazy Loading Images
@@ -316,4 +317,70 @@ const imageObserver = new IntersectionObserver(
 );
 imgTargets.forEach(img => {
   imageObserver.observe(img);
+});
+
+// Slider Component
+const slides = document.querySelectorAll('.slide');
+const slider = document.querySelector('.slider');
+const btnRight = document.querySelector('.slider__btn--right');
+const btnLeft = document.querySelector('.slider__btn--left');
+
+let curSlide = 0;
+let maxSlide = slides.length - 1;
+
+function createDots() {
+  slides.forEach((_, i) => {
+    dotContainer.insertAdjacentHTML(
+      'beforeend',
+      `<button class="dots__dot" data-slide=${i}></button>`,
+    );
+  });
+}
+createDots();
+
+function activateDots(slide) {
+  document
+    .querySelectorAll('.dots__dot')
+    .forEach(dot => dot.classList.remove('dots__dot--active'));
+  document
+    .querySelector(`.dots__dot[data-slide="${slide}"]`)
+    .classList.add('dots__dot--active');
+}
+
+function gotoSlide(slide) {
+  slides.forEach(
+    (s, i) => (s.style.transform = `translateX(${100 * (i - slide)}%)`),
+  );
+}
+
+function prevSlide() {
+  if (curSlide === 0) curSlide = maxSlide;
+  else curSlide--;
+  gotoSlide(curSlide);
+  activateDots(curSlide);
+}
+
+function nextSlide() {
+  if (curSlide == maxSlide) curSlide = 0;
+  else curSlide++;
+  gotoSlide(curSlide);
+  activateDots(curSlide);
+}
+
+gotoSlide(curSlide);
+
+btnRight.addEventListener('click', nextSlide);
+btnLeft.addEventListener('click', prevSlide);
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowLeft') prevSlide();
+  if (e.key === 'ArrowRight') nextSlide();
+});
+
+dotContainer.addEventListener('click', function (e) {
+  if (e.target.classList.contains('dots__dot')) {
+    const { slide } = e.target.dataset;
+    gotoSlide(slide);
+    activateDots(slide);
+  }
 });
