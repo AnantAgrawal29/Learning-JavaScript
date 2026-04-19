@@ -10,7 +10,7 @@ const btnCloseModal = document.querySelector('.btn--close-modal');
 const btnsOpenModal = document.querySelectorAll('.btn--show-modal');
 const section1 = document.querySelector('#section--1');
 const btnScrollTo = document.querySelector('.btn--scroll-to');
-const nav = document.querySelector('.nav__links');
+const nav = document.querySelector('.nav');
 
 const openModal = function (e) {
   e.preventDefault();
@@ -37,7 +37,6 @@ document.addEventListener('keydown', function (e) {
 
 btnScrollTo.addEventListener('click', function (e) {
   const s1coords = section1.getBoundingClientRect();
-
   // section--1 coordinates with position relative to that of viewport
   // console.log(s1coords);
 
@@ -47,26 +46,17 @@ btnScrollTo.addEventListener('click', function (e) {
   // where have we scrolled through the website
 
   // console.log('Current scroll (X/Y)', window.pageXOffset, pageYOffset);
+
   // pageXOffset: How many pixels scrolled horizontally (usually 0 on most sites)
+
   // pageYOffset: How many pixels scrolled down vertically
   // current height and width of website which is being displayed
+
   // console.log(
   //   'height/width viewport',
   //   document.documentElement.clientHeight,
   //   document.documentElement.clientWidth,
   // );
-
-  // The viewport is the visible area of a web page in a browser window. It's the region where your content is displayed and interactive.
-
-  // Key concepts:
-  // Desktop viewport: The area bounded by the browser window (excluding scrollbars, address bar, etc.)
-  // Mobile viewport: Typically narrower than the device's physical width—usually between 320px–768px wide
-  // Viewport meta tag: Needed in HTML to control how pages render on mobile devices:
-
-  // Common uses in CSS:
-  // Viewport units: vw (viewport width), vh (viewport height), vmin, vmax for responsive sizing
-  // Media queries: Detect viewport width to apply different styles
-  // Example: If your browser window is 1200px wide, that's your desktop viewport. On a phone at 375px wide, that's the mobile viewport. Content reflows or scales based on the viewport size.
 
   // Scrolling
   // window.scrollTo(
@@ -101,7 +91,7 @@ btnScrollTo.addEventListener('click', function (e) {
 // 1.  Add event listener to common parent element
 // 2. Determine what element originated the event
 
-nav.addEventListener('click', function (e) {
+document.querySelector('.nav__links').addEventListener('click', function (e) {
   e.preventDefault();
   if (e.target.classList.contains('nav__link')) {
     const id = e.target.getAttribute('href');
@@ -123,39 +113,6 @@ nav.addEventListener('click', function (e) {
 // const allButtons = document.getElementsByTagName('button');
 // console.log(allButtons);
 // console.log(document.getElementsByClassName('btn'));
-
-// Creating and inserting elements
-const message = document.createElement('div');
-message.classList.add('cookie-message');
-message.innerHTML =
-  'We use cookies for improved functionality and analytics. <button class="btn btn--close-cookie">Got it!</button>';
-// only inserted once
-// header.prepend(message);
-header.append(message);
-
-// header.before(message);
-// header.after(message);
-
-// if want to add more than once
-// header.append(message.cloneNode(true));
-
-// deleting an element
-const cookieButton = document.querySelector('.btn--close-cookie');
-cookieButton.addEventListener('click', function () {
-  // deletes an element
-  message.remove();
-});
-
-message.style.backgroundColor = '#37383d';
-message.style.width = '103.5%';
-
-// to get style from css files
-// console.log(getComputedStyle(message).color);
-// console.log(getComputedStyle(message).height);
-
-// 10 is base
-message.style.height =
-  Number.parseFloat(getComputedStyle(message).height, 10) + 40 + 'px';
 
 // CSS Variables defined in the root element which we can get with documentElement property
 // we can change css variable with use of setProperty method
@@ -283,8 +240,6 @@ function changeBlur(e) {
     const link = e.target;
     const siblings = link.closest('.nav').querySelectorAll('.nav__link');
     const logo = link.closest('.nav').querySelector('img');
-    console.log(siblings);
-
     siblings.forEach(el => {
       if (el !== link) el.style.opacity = this;
     });
@@ -294,3 +249,11 @@ function changeBlur(e) {
 
 nav.addEventListener('mouseover', changeBlur.bind(0.5));
 nav.addEventListener('mouseout', changeBlur.bind(1));
+
+// Sticky Navigation
+const initialCoords = section1.getBoundingClientRect();
+
+window.addEventListener('scroll', function () {
+  if (window.scrollY > initialCoords.y) nav.classList.add('sticky');
+  else nav.classList.remove('sticky');
+});
