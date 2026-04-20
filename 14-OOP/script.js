@@ -24,7 +24,7 @@ const jack = new Person('Jack', 1975);
 // console.log(jonas instanceof Person); // checks if jonas is an instance of Person
 
 // Prototypes
-console.log(Person.prototype);
+// console.log(Person.prototype);
 Person.prototype.calcAge = function () {
   console.log(2037 - this.birthYear);
 };
@@ -48,22 +48,22 @@ Person.prototype.species = 'Homo Sapiens';
 // console.log(jonas.hasOwnProperty('firstName'));
 // console.log(jonas.hasOwnProperty('species'));
 
-console.log(jonas.__proto__); // Person Prototype Constructor
-console.log(jonas.__proto__.__proto__); // Object Prototype Constructor
-console.log(jonas.__proto__.__proto__.__proto__); // null
+// console.log(jonas.__proto__); // Person Prototype Constructor
+// console.log(jonas.__proto__.__proto__); // Object Prototype Constructor
+// console.log(jonas.__proto__.__proto__.__proto__); // null
 // Object Prototype Constructor is the last thing in prototype chain
-console.dir(Person.prototype.constructor);
+// console.dir(Person.prototype.constructor);
 
 const arr = [3, 4, 7, 4, 5, 6, 7];
-console.log(arr.__proto__);
-console.log(arr.__proto__ === Array.prototype);
-console.log(arr.__proto__.__proto__);
+// console.log(arr.__proto__);
+// console.log(arr.__proto__ === Array.prototype);
+// console.log(arr.__proto__.__proto__);
 
 // Don't do this
 Array.prototype.unique = function () {
   return [...new Set(this)];
 };
 
-console.log(arr.unique());
+// console.log(arr.unique());
 const h1 = document.querySelector('h1');
-console.dir(x => x + 1);
+// console.dir(x => x + 1);
