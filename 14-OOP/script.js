@@ -233,3 +233,75 @@ jay.init('Jay', 1990, 'Computer Science');
 // console.log(jay);
 // jay.introduce();
 // jay.calcAge();
+
+// Bankist app example class
+
+// Encapsulation : ES2022 onwards
+// Public fields
+// Private fields
+// Public methods
+// Private methods
+
+class Account {
+  // Public fields
+  locale = navigator.language;
+  bank = 'Bankist';
+
+  // Private Fields
+  #movements = []; // use # for making private
+  #pin;
+
+  constructor(owner, currency, pin) {
+    this.owner = owner;
+    this.currency = currency;
+
+    // Private Field
+    this.#pin = pin;
+
+    // this.movements = [];
+    // this.locale = navigator.language;
+
+    console.log(`Thanks for opening an account, ${owner}`);
+  }
+
+  // Public interface API, public method
+  getMovements() {
+    return this.#movements;
+  }
+
+  deposit(val) {
+    this.#movements.push(val);
+  }
+
+  get balance() {
+    return this.#movements.reduce((acc, mov) => acc + mov, 0);
+  }
+
+  withdraw(val) {
+    this.deposit(-val);
+  }
+
+  // Private Method
+  #approveLoan(val) {
+    return val <= 0.1 * this.balance;
+  }
+
+  requestLoan(val) {
+    if (this.#approveLoan(val)) {
+      this.deposit(val);
+      console.log('Loan approved');
+      return;
+    }
+    console.log('Loan not approved');
+  }
+}
+
+const acc1 = new Account('Jonas', 'EUR', 1111);
+acc1.deposit(250);
+acc1.withdraw(140);
+console.log(acc1);
+console.log(acc1.balance);
+// console.log(acc1.#movements); // error
+acc1.requestLoan(1000);
+acc1.requestLoan(10);
+// acc1.#approveLoan(1000); // error
