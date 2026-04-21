@@ -139,3 +139,26 @@ console.log(Array.from(document.querySelectorAll('h1')));
 // same for the hey function below
 PersonCl.hey();
 // jessica.hey(); // gives an error
+
+// Object.create()
+
+const PersonProto = {
+  calcAge() {
+    console.log(2037 - this.birthYear);
+  },
+
+  init(name, birthYear) {
+    this.name = name;
+    this.birthYear = birthYear;
+  },
+};
+
+const steven = Object.create(PersonProto);
+console.log(steven);
+steven.init('Steven', 2002);
+steven.calcAge();
+console.log(steven.__proto__); // PersonProto
+
+const sarah = Object.create(PersonProto);
+sarah.init('Sarah', 1979);
+console.log(sarah);
