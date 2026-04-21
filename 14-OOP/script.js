@@ -162,3 +162,32 @@ console.log(steven.__proto__); // PersonProto
 const sarah = Object.create(PersonProto);
 sarah.init('Sarah', 1979);
 console.log(sarah);
+
+// Inheritance
+const Student = function (firstName, birthYear, course) {
+  Person.call(this, firstName, birthYear);
+  this.course = course;
+};
+
+// Creating connection, Linking Prototypes
+Student.prototype = Object.create(Person.prototype);
+Student.prototype.constructor = Student;
+
+Student.prototype.introduce = function () {
+  console.log(`My name is ${this.firstName} and I study ${this.course}`);
+};
+
+const mike = new Student('Mike', 1989, 'Science');
+console.log(mike);
+
+// Prototype Chain
+console.log(mike instanceof Object);
+console.log(mike instanceof Person);
+console.log(mike instanceof Student);
+
+console.log(mike.__proto__); // Student, wrongly showed as Person on chrome
+console.log(mike.__proto__.__proto__); // Object
+
+console.dir(Student.prototype.constructor); // Person
+mike.introduce();
+mike.calcAge();
