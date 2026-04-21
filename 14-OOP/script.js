@@ -81,13 +81,20 @@ class PersonCl {
     console.log(2037 - this.birthYear);
   }
 
+  // setter
   set fullName(name) {
     if (name.includes(' ')) this._fullName = name;
     else alert(`${name} is not a full name!`);
   }
 
+  // getter
   get fullName() {
     return this._fullName;
+  }
+
+  // static method
+  static hey() {
+    console.log('Hey there 👋');
   }
 }
 const jessica = new PersonCl('Jessica Davis', 1996);
@@ -123,3 +130,12 @@ const account = {
 console.log(account.latest); // get
 account.latest = 100; // set
 console.log(account.movements);
+
+// Static methods
+console.log(Array.from(document.querySelectorAll('h1')));
+
+// here from method is attached to constructor Array and not to any object made from array prototype
+
+// same for the hey function below
+PersonCl.hey();
+// jessica.hey(); // gives an error
