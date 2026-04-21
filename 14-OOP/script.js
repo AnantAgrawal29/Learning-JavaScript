@@ -127,12 +127,12 @@ const account = {
   },
 };
 
-console.log(account.latest); // get
+// console.log(account.latest); // get
 account.latest = 100; // set
-console.log(account.movements);
+// console.log(account.movements);
 
 // Static methods
-console.log(Array.from(document.querySelectorAll('h1')));
+// console.log(Array.from(document.querySelectorAll('h1')));
 
 // here from method is attached to constructor Array and not to any object made from array prototype
 
@@ -154,10 +154,10 @@ const PersonProto = {
 };
 
 const steven = Object.create(PersonProto);
-console.log(steven);
+// console.log(steven);
 steven.init('Steven', 2002);
-steven.calcAge();
-console.log(steven.__proto__); // PersonProto
+// steven.calcAge();
+// console.log(steven.__proto__); // PersonProto
 
 const sarah = Object.create(PersonProto);
 sarah.init('Sarah', 1979);
@@ -178,16 +178,41 @@ Student.prototype.introduce = function () {
 };
 
 const mike = new Student('Mike', 1989, 'Science');
-console.log(mike);
+// console.log(mike);
 
 // Prototype Chain
-console.log(mike instanceof Object);
-console.log(mike instanceof Person);
-console.log(mike instanceof Student);
+// console.log(mike instanceof Object);
+// console.log(mike instanceof Person);
+// console.log(mike instanceof Student);
 
-console.log(mike.__proto__); // Student, wrongly showed as Person on chrome
-console.log(mike.__proto__.__proto__); // Object
+// console.log(mike.__proto__); // Student, wrongly showed as Person on chrome
+// console.log(mike.__proto__.__proto__); // Object
 
-console.dir(Student.prototype.constructor); // Person
-mike.introduce();
-mike.calcAge();
+// console.dir(Student.prototype.constructor); // Person
+// mike.introduce();
+// mike.calcAge();
+
+// Inheritance in ES6 Classes
+class StudentCl extends PersonCl {
+  // constructor should be defined when you need to add more properties to the child class otherwise no need for constructor
+  constructor(fullName, birthYear, course) {
+    super(fullName, birthYear);
+    this.course = course;
+  }
+
+  introduce() {
+    console.log(`My name is ${this.fullName} and I study ${this.course}`);
+  }
+
+  calcAge() {
+    console.log(
+      `I'm ${2037 - this.birthYear} years old, but as a student feel more like ${2037 - this.birthYear + 10}`,
+    );
+  }
+}
+
+const john = new StudentCl('John Maverick', 2020, 'Medical');
+console.log(john);
+console.log(john.__proto__);
+john.introduce();
+john.calcAge();
