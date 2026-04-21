@@ -271,6 +271,7 @@ class Account {
 
   deposit(val) {
     this.#movements.push(val);
+    return this;
   }
 
   get balance() {
@@ -279,6 +280,7 @@ class Account {
 
   withdraw(val) {
     this.deposit(-val);
+    return this;
   }
 
   // Private Method
@@ -290,9 +292,8 @@ class Account {
     if (this.#approveLoan(val)) {
       this.deposit(val);
       console.log('Loan approved');
-      return;
-    }
-    console.log('Loan not approved');
+    } else console.log('Loan not approved');
+    return this;
   }
 }
 
@@ -305,3 +306,15 @@ console.log(acc1.balance);
 acc1.requestLoan(1000);
 acc1.requestLoan(10);
 // acc1.#approveLoan(1000); // error
+
+// Method Chaining
+// return this at end of function which you want to be chainable
+const movements = acc1
+  .deposit(100)
+  .withdraw(250)
+  .deposit(1000)
+  .deposit(205)
+  .withdraw(1000)
+  .requestLoan(1000)
+  .getMovements(); // getMovements is not chainable
+console.log(movements);
