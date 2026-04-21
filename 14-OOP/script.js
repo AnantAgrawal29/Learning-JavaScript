@@ -98,16 +98,16 @@ class PersonCl {
   }
 }
 const jessica = new PersonCl('Jessica Davis', 1996);
-console.log(jessica);
-jessica.calcAge();
+// console.log(jessica);
+// jessica.calcAge();
 
-console.log(jessica.__proto__ === PersonCl.prototype);
+// console.log(jessica.__proto__ === PersonCl.prototype);
 
 PersonCl.prototype.greet = function () {
   console.log(`Hey, ${this.fullName}`);
 };
 
-jessica.greet();
+// jessica.greet();
 
 // Classes are NOT hoisted
 // class is first class citizens
@@ -137,7 +137,7 @@ account.latest = 100; // set
 // here from method is attached to constructor Array and not to any object made from array prototype
 
 // same for the hey function below
-PersonCl.hey();
+// PersonCl.hey();
 // jessica.hey(); // gives an error
 
 // Object.create()
@@ -161,7 +161,7 @@ steven.init('Steven', 2002);
 
 const sarah = Object.create(PersonProto);
 sarah.init('Sarah', 1979);
-console.log(sarah);
+// console.log(sarah);
 
 // Inheritance
 const Student = function (firstName, birthYear, course) {
@@ -212,7 +212,24 @@ class StudentCl extends PersonCl {
 }
 
 const john = new StudentCl('John Maverick', 2020, 'Medical');
-console.log(john);
-console.log(john.__proto__);
-john.introduce();
-john.calcAge();
+// console.log(john);
+// console.log(john.__proto__);
+// john.introduce();
+// john.calcAge();
+
+const StudentProto = Object.create(PersonProto);
+
+StudentProto.init = function (name, birthYear, course) {
+  PersonProto.init.call(this, name, birthYear);
+  this.course = course;
+};
+
+StudentProto.introduce = function () {
+  console.log(`My name is ${this.name} and I study ${this.course}`);
+};
+
+const jay = Object.create(StudentProto);
+jay.init('Jay', 1990, 'Computer Science');
+// console.log(jay);
+// jay.introduce();
+// jay.calcAge();
