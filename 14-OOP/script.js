@@ -261,7 +261,7 @@ class Account {
     // this.movements = [];
     // this.locale = navigator.language;
 
-    console.log(`Thanks for opening an account, ${owner}`);
+    // console.log(`Thanks for opening an account, ${owner}`);
   }
 
   // Public interface API, public method
@@ -300,11 +300,11 @@ class Account {
 const acc1 = new Account('Jonas', 'EUR', 1111);
 acc1.deposit(250);
 acc1.withdraw(140);
-console.log(acc1);
-console.log(acc1.balance);
+// console.log(acc1);
+// console.log(acc1.balance);
 // console.log(acc1.#movements); // error
-acc1.requestLoan(1000);
-acc1.requestLoan(10);
+// acc1.requestLoan(1000);
+// acc1.requestLoan(10);
 // acc1.#approveLoan(1000); // error
 
 // Method Chaining
@@ -315,6 +315,6 @@ const movements = acc1
   .deposit(1000)
   .deposit(205)
   .withdraw(1000)
-  .requestLoan(1000)
+  // .requestLoan(1000)
   .getMovements(); // getMovements is not chainable
-console.log(movements);
+// console.log(movements);

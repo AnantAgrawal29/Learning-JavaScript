@@ -70,6 +70,7 @@ class CarCl {
   brake() {
     this.speed -= 5;
     console.log(this.speed);
+    return this;
   }
 
   set speedUS(speed) {
@@ -131,3 +132,48 @@ const tesla = new EV('Tesla', 120, 23);
 // tesla.chargeBattery(90);
 // tesla.accelerate();
 // tesla.brake();
+
+///////////////////////////////////////
+// Coding Challenge #4
+
+/* 
+1. Re-create challenge #3, but this time using ES6 classes: create an 'EVCl' child class of the 'CarCl' class
+2. Make the 'charge' property private;
+3. Implement the ability to chain the 'accelerate' and 'chargeBattery' methods of this class, and also update the 'brake' method in the 'CarCl' class. Then experiment with chaining!
+
+DATA CAR 1: 'Rivian' going at 120 km/h, with a charge of 23%
+
+GOOD LUCK 😀
+*/
+
+class EVCl extends CarCl {
+  #charge;
+  constructor(make, speed, charge) {
+    super(make, speed);
+    this.#charge = charge;
+  }
+
+  chargeBattery(val) {
+    this.#charge = val;
+    return this;
+  }
+
+  accelerate() {
+    this.speed += 20;
+    this.#charge--;
+    console.log(
+      `${this.make} going at ${this.speed} km/h, with a charge of ${this.#charge}%`,
+    );
+    return this;
+  }
+}
+
+const rv = new EVCl('Rivian', 120, 23);
+rv.accelerate()
+  .chargeBattery(23)
+  .accelerate()
+  .accelerate()
+  .brake()
+  .chargeBattery(90);
+
+console.log(rv.speedUS);
