@@ -4,6 +4,10 @@ const btn = document.querySelector('.btn-country');
 const countriesContainer = document.querySelector('.countries');
 
 ///////////////////////////////////////
+function renderError(msg) {
+  countriesContainer.insertAdjacentText('beforeend', msg);
+}
+
 function renderCountry(data, className = '') {
   const html = `
   <article class="country ${className}">
@@ -18,28 +22,66 @@ function renderCountry(data, className = '') {
   </article>`;
 
   countriesContainer.insertAdjacentHTML('beforeend', html);
-  countriesContainer.style.opacity = 1;
 }
 
-function getCountryAndNeighbour(country) {
-  const request = new XMLHttpRequest();
-  request.open('GET', `https://restcountries.com/v3.1/name/${country}`);
-  request.send();
-  request.addEventListener('load', function () {
-    const [data] = JSON.parse(this.responseText);
-    console.log(data);
-    renderCountry(data);
-    const [neighbour] = data.borders;
-    if (!neighbour) return;
-    const r = new XMLHttpRequest();
-    r.open('GET', `https://restcountries.com/v3.1/alpha/${neighbour}`);
-    r.send();
-    r.addEventListener('load', function () {
-      const [d] = JSON.parse(this.responseText);
-      console.log(d);
-      renderCountry(d, 'neighbour');
-    });
+// function getCountryAndNeighbour(country) {
+//   const request = new XMLHttpRequest();
+//   request.open('GET', `https://restcountries.com/v3.1/name/${country}`);
+//   request.send();
+//   request.addEventListener('load', function () {
+//     const [data] = JSON.parse(this.responseText);
+//     console.log(data);
+//     renderCountry(data);
+//     const [neighbour] = data.borders;
+//     if (!neighbour) return;
+//     const r = new XMLHttpRequest();
+//     r.open('GET', `https://restcountries.com/v3.1/alpha/${neighbour}`);
+//     r.send();
+//     r.addEventListener('load', function () {
+//       const [d] = JSON.parse(this.responseText);
+//       console.log(d);
+//       renderCountry(d, 'neighbour');
+//     });
+//   });
+// }
+
+// getCountryAndNeighbour('india');
+
+function getJSON(url, errorMsg = 'Something went wrong') {
+  return fetch(url).then(response => {
+    if (!response.ok) throw new Error(errorMsg);
+    return response.json();
   });
 }
 
-getCountryAndNeighbour('india');
+function getCountryData(country) {
+  getJSON(`https://restcountries.com/v3.1/name/${country}`, 'Country not found')
+    .then(data => {
+      // getting country card
+      console.log(data[0]);
+      renderCountry(data[0]);
+
+      // getting neighbour
+      const neighbour = data[0].borders && data[0].borders[0];
+      if (!neighbour) throw new Error('No neighbour found');
+      return getJSON(
+        `https://restcountries.com/v3.1/alpha/${neighbour}`,
+        'Country not found',
+      );
+    })
+    .then(data => renderCountry(data[0], 'neighbour'))
+    .catch(err => {
+      console.error(`${err} 💥💥💥`);
+      renderError(`Something went wrong 💥💥 ${err.message}, Try again!`);
+    })
+    .finally(() => {
+      countriesContainer.style.opacity = 1;
+    });
+}
+
+btn.addEventListener('click', function () {
+  getCountryData('india');
+  btn.style.opacity = 0;
+});
+
+getCountryData('australia');
