@@ -133,6 +133,7 @@ function whereAmI(lat, lng) {
     .then(response => {
       if (!response.ok) throw new Error(errorMsg);
       return response.json();
+      3;
     })
     .then(data => {
       // getting country card
@@ -143,3 +144,37 @@ function whereAmI(lat, lng) {
 }
 
 // whereAmI(-33.933, 18.474);
+
+// console.log('Test start'); // call stack
+// setTimeout(() => console.log('0 sec timer'), 0); // callback queue
+// Promise.resolve('Resolved promise 1').then(res => console.log(res)); // microtasks queue
+// console.log('Test end'); // call stack
+// priority -> call stack > microtasks queue > callback queue
+
+const lotteryPromise = new Promise(function (resolve, reject) {
+  console.log('Lottery draw is happening');
+  setTimeout(function () {
+    if (Math.random() >= 0.5) {
+      resolve('You WIN');
+    } else {
+      reject(new Error('You lost your money'));
+    }
+  }, 2000);
+});
+
+lotteryPromise.then(res => console.log(res)).catch(err => console.error(err));
+
+// Promisifying setTimeout
+const wait = seconds =>
+  new Promise(resolve => {
+    setTimeout(resolve, 1000 * seconds);
+  });
+
+wait(2)
+  .then(() => {
+    console.log('I waited for 2 seconds');
+    return wait(1);
+  })
+  .then(() => console.log('I waited for 1 second'));
+
+Promise.resolve('abc').then(x => console.log(x));
