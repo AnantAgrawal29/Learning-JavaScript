@@ -114,37 +114,37 @@ TEST COORDINATES 2: -33.933, 18.474
 GOOD LUCK 😀
 */
 
-function whereAmI() {
-  getPosition()
-    .then(pos =>
-      fetch(
-        `https://geocode.xyz/${pos.coords.latitude},${pos.coords.longitude}?geoit=json&auth=588591051784361395877x50350`,
-      ),
-    )
-    .then(response => {
-      console.log(response);
-      if (!response.ok)
-        throw new Error('Something went wrong', response.status);
-      return response.json();
-    })
-    .then(r => {
-      console.log(r);
-      if (r.error) throw new Error(r.error.description);
-      console.log(`You are in ${r.city}, ${r.country}`);
-      return fetch(`https://restcountries.com/v3.1/name/${r.country}`);
-    })
-    .then(response => {
-      if (!response.ok) throw new Error(errorMsg);
-      return response.json();
-      3;
-    })
-    .then(data => {
-      // getting country card
-      console.log(data[0]);
-      renderCountry(data[0]);
-    })
-    .catch(err => console.error(err.message));
-}
+// function whereAmI() {
+//   getPosition()
+//     .then(pos =>
+//       fetch(
+//         `https://geocode.xyz/${pos.coords.latitude},${pos.coords.longitude}?geoit=json&auth=588591051784361395877x50350`,
+//       ),
+//     )
+//     .then(response => {
+//       console.log(response);
+//       if (!response.ok)
+//         throw new Error('Something went wrong', response.status);
+//       return response.json();
+//     })
+//     .then(r => {
+//       console.log(r);
+//       if (r.error) throw new Error(r.error.description);
+//       console.log(`You are in ${r.city}, ${r.country}`);
+//       return fetch(`https://restcountries.com/v3.1/name/${r.country}`);
+//     })
+//     .then(response => {
+//       if (!response.ok) throw new Error(errorMsg);
+//       return response.json();
+//       3;
+//     })
+//     .then(data => {
+//       // getting country card
+//       console.log(data[0]);
+//       renderCountry(data[0]);
+//     })
+//     .catch(err => console.error(err.message));
+// }
 
 // whereAmI(-33.933, 18.474);
 
@@ -154,16 +154,16 @@ function whereAmI() {
 // console.log('Test end'); // call stack
 // priority -> call stack > microtasks queue > callback queue
 
-const lotteryPromise = new Promise(function (resolve, reject) {
-  // console.log('Lottery draw is happening');
-  setTimeout(function () {
-    if (Math.random() >= 0.5) {
-      resolve('You WIN');
-    } else {
-      reject(new Error('You lost your money'));
-    }
-  }, 2000);
-});
+// const lotteryPromise = new Promise(function (resolve, reject) {
+//   // console.log('Lottery draw is happening');
+//   setTimeout(function () {
+//     if (Math.random() >= 0.5) {
+//       resolve('You WIN');
+//     } else {
+//       reject(new Error('You lost your money'));
+//     }
+//   }, 2000);
+// });
 
 // lotteryPromise.then(res => console.log(res)).catch(err => console.error(err));
 
@@ -261,3 +261,27 @@ function imageChanger(res, num) {
 //     return createImage('img/img-2.jpg');
 //   })
 //   .catch(err => console.error(err));
+
+async function whereAmI() {
+  // await is just like consuming promise using then method
+  const pos = await getPosition();
+  const { latitude: lat, longitude: lng } = pos.coords;
+  console.log(lat, lng);
+
+  const geo = await fetch(
+    `https://geocode.xyz/${lat},${lng}?geoit=json&auth=588591051784361395877x50350`,
+  );
+  console.log(geo);
+  const dataGeo = await geo.json();
+  console.log(dataGeo.country);
+
+  const res = await fetch(
+    `https://restcountries.com/v3.1/name/${dataGeo.country}`,
+  );
+  console.log(res);
+  const data = await res.json(); // another promise
+  console.log(data[0]);
+  renderCountry(data[0]);
+}
+
+whereAmI();
