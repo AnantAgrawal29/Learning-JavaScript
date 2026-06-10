@@ -114,10 +114,13 @@ TEST COORDINATES 2: -33.933, 18.474
 GOOD LUCK 😀
 */
 
-function whereAmI(lat, lng) {
-  fetch(
-    `https://geocode.xyz/${lat},${lng}?geoit=json&auth=588591051784361395877x50350`,
-  )
+function whereAmI() {
+  getPosition()
+    .then(pos =>
+      fetch(
+        `https://geocode.xyz/${pos.coords.latitude},${pos.coords.longitude}?geoit=json&auth=588591051784361395877x50350`,
+      ),
+    )
     .then(response => {
       console.log(response);
       if (!response.ok)
@@ -177,4 +180,22 @@ wait(2)
   })
   .then(() => console.log('I waited for 1 second'));
 
-Promise.resolve('abc').then(x => console.log(x));
+// Promise.resolve('abc').then(x => console.log(x));
+
+// navigator.geolocation.getCurrentPosition(
+//   position => {
+//     console.log(position);
+//   },
+//   err => console.error(err),
+// );
+
+// Promisfying the above function
+function getPosition() {
+  return new Promise(function (resolve, reject) {
+    navigator.geolocation.getCurrentPosition(resolve, reject);
+  });
+}
+
+getPosition().then(pos => console.log(pos));
+// upgraded whereAmI function
+whereAmI();
