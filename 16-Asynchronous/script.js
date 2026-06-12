@@ -11,13 +11,13 @@ function renderError(msg) {
 function renderCountry(data, className = '') {
   const html = `
   <article class="country ${className}">
-          <img class="country__img" src="${data.flags.png}" />
+          <img class="country__img" src="${data.flag['url_png']}" />
           <div class="country__data">
-            <h3 class="country__name">${data.name['common']}</h3>
+            <h3 class="country__name">${data.names['common']}</h3>
             <h4 class="country__region">${data.region}</h4>
             <p class="country__row"><span>👫</span>${(+data.population / 1000000).toFixed(1)} million people</p>
-            <p class="country__row"><span>🗣️</span>${Object.values(data.languages).slice(0, 2)}</p>
-            <p class="country__row"><span>💰</span>${Object.keys(data.currencies)}</p>
+            <p class="country__row"><span>🗣️</span>${data.languages.map(lang => lang.name).slice(0, 2)}</p>
+            <p class="country__row"><span>💰</span>${data.currencies[0].code}</p>
           </div>
   </article>`;
 
@@ -25,52 +25,36 @@ function renderCountry(data, className = '') {
   countriesContainer.style.opacity = 1;
 }
 
-// function getCountryAndNeighbour(country) {
-//   const request = new XMLHttpRequest();
-//   request.open('GET', `https://restcountries.com/v3.1/name/${country}`);
-//   request.send();
-//   request.addEventListener('load', function () {
-//     const [data] = JSON.parse(this.responseText);
-//     console.log(data);
-//     renderCountry(data);
-//     const [neighbour] = data.borders;
-//     if (!neighbour) return;
-//     const r = new XMLHttpRequest();
-//     r.open('GET', `https://restcountries.com/v3.1/alpha/${neighbour}`);
-//     r.send();
-//     r.addEventListener('load', function () {
-//       const [d] = JSON.parse(this.responseText);
-//       console.log(d);
-//       renderCountry(d, 'neighbour');
-//     });
-//   });
-// }
-
-// getCountryAndNeighbour('india');
-
 function getJSON(url, errorMsg = 'Something went wrong') {
-  return fetch(url).then(response => {
+  return fetch(url, {
+    headers: {
+      Authorization: 'Bearer rc_live_d6a053bcea9e494a9f22aa73a25dbf62',
+    },
+  }).then(response => {
     if (!response.ok) throw new Error(errorMsg);
     return response.json();
   });
 }
 
 function getCountryData(country) {
-  getJSON(`https://restcountries.com/v3.1/name/${country}`, 'Country not found')
+  getJSON(
+    `https://api.restcountries.com/countries/v5?q=${country}`,
+    'Country not found',
+  )
     .then(data => {
       // getting country card
-      console.log(data[0]);
-      renderCountry(data[0]);
+      console.log(data.data.objects.slice(-1)[0]);
+      renderCountry(data.data.objects.slice(-1)[0]);
 
       // getting neighbour
-      const neighbour = data[0].borders && data[0].borders[0];
+      const neighbour = data.data.objects.slice(-1)[0].borders[0];
       if (!neighbour) throw new Error('No neighbour found');
       return getJSON(
-        `https://restcountries.com/v3.1/alpha/${neighbour}`,
+        `https://api.restcountries.com/countries/v5/code?q=${neighbour}`,
         'Country not found',
       );
     })
-    .then(data => renderCountry(data[0], 'neighbour'))
+    .then(data => renderCountry(data.data.objects.slice(-1)[0], 'neighbour'))
     .catch(err => {
       console.error(`${err} 💥💥💥`);
       renderError(`Something went wrong 💥💥 ${err.message}, Try again!`);
@@ -131,7 +115,12 @@ GOOD LUCK 😀
 //       console.log(r);
 //       if (r.error) throw new Error(r.error.description);
 //       console.log(`You are in ${r.city}, ${r.country}`);
-//       return fetch(`https://restcountries.com/v3.1/name/${r.country}`);
+// return fetch(`https://api.restcountries.com/countries/v5?q=${r.country}`,
+// {
+//   headers: {
+//     Authorization: 'Bearer rc_live_d6a053bcea9e494a9f22aa73a25dbf62',
+//   },
+// });
 //     })
 //     .then(response => {
 //       if (!response.ok) throw new Error(errorMsg);
@@ -140,8 +129,8 @@ GOOD LUCK 😀
 //     })
 //     .then(data => {
 //       // getting country card
-//       console.log(data[0]);
-//       renderCountry(data[0]);
+//       console.log(data.data.objects.slice(-1)[0]);
+//       renderCountry(data.data.objects.slice(-1)[0]);
 //     })
 //     .catch(err => console.error(err.message));
 // }
@@ -264,24 +253,39 @@ function imageChanger(res, num) {
 
 async function whereAmI() {
   // await is just like consuming promise using then method
-  const pos = await getPosition();
-  const { latitude: lat, longitude: lng } = pos.coords;
-  console.log(lat, lng);
+  try {
+    const pos = await getPosition();
+    const { latitude: lat, longitude: lng } = pos.coords;
+    console.log(lat, lng);
 
-  const geo = await fetch(
-    `https://geocode.xyz/${lat},${lng}?geoit=json&auth=588591051784361395877x50350`,
-  );
-  console.log(geo);
-  const dataGeo = await geo.json();
-  console.log(dataGeo.country);
+    const geo = await fetch(
+      `https://geocode.xyz/${lat},${lng}?geoit=json&auth=588591051784361395877x50350`,
+    );
+    if (!geo.ok) throw new Error('Problem getting location data');
 
-  const res = await fetch(
-    `https://restcountries.com/v3.1/name/${dataGeo.country}`,
-  );
-  console.log(res);
-  const data = await res.json(); // another promise
-  console.log(data[0]);
-  renderCountry(data[0]);
+    console.log(geo);
+    const dataGeo = await geo.json();
+    console.log(dataGeo.country);
+
+    const response = await fetch(
+      `https://api.restcountries.com/countries/v5?q=${dataGeo.country}`,
+      {
+        headers: {
+          Authorization: 'Bearer rc_live_d6a053bcea9e494a9f22aa73a25dbf62',
+        },
+      },
+    );
+
+    if (!response.ok) throw new Error('Proble getting country');
+
+    const data = await response.json();
+    console.log(response);
+    console.log(data.data.objects.slice(-1)[0]);
+    renderCountry(data.data.objects.slice(-1)[0]);
+  } catch (err) {
+    console.error(err);
+    renderError(`💥 ${err.message}`);
+  }
 }
 
-whereAmI();
+// whereAmI();
