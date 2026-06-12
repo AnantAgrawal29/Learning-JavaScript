@@ -282,10 +282,22 @@ async function whereAmI() {
     console.log(response);
     console.log(data.data.objects.slice(-1)[0]);
     renderCountry(data.data.objects.slice(-1)[0]);
+    return `You are in ${dataGeo.city}, ${dataGeo.country}`;
   } catch (err) {
     console.error(err);
     renderError(`💥 ${err.message}`);
+
+    // rejecting promise returned from async function;
+    throw err;
   }
 }
 
-// whereAmI();
+// iffies
+(async function () {
+  try {
+    const city = await whereAmI();
+    console.log(city);
+  } catch (err) {
+    console.error(err.message);
+  }
+})();
