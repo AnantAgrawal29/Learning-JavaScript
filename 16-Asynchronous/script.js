@@ -360,3 +360,58 @@ Promise.any([
 ])
   .then(res => console.log(res))
   .catch(err => console.error(err.message));
+
+///////////////////////////////////////
+// Coding Challenge #3
+
+/* 
+PART 1
+Write an async function 'loadNPause' that recreates Coding Challenge #2, this time using async/await (only the part where the promise is consumed). Compare the two versions, think about the big differences, and see which one you like more.
+Don't forget to test the error handler, and to set the network speed to 'Fast 3G' in the dev tools Network tab.
+
+PART 2
+1. Create an async function 'loadAll' that receives an array of image paths 'imgArr';
+2. Use .map to loop over the array, to load all the images with the 'createImage' function (call the resulting array 'imgs')
+3. Check out the 'imgs' array in the console! Is it like you expected?
+4. Use a promise combinator function to actually get the images from the array 😉
+5. Add the 'paralell' class to all the images (it has some CSS styles).
+
+TEST DATA: ['img/img-1.jpg', 'img/img-2.jpg', 'img/img-3.jpg']. To test, turn off the 'loadNPause' function.
+
+GOOD LUCK 😀
+*/
+
+// PART 1
+
+async function loadNPause() {
+  try {
+    const img1 = await createImage('img/img-1.jpg');
+    await imageChanger(img1, 1);
+    currentImg.style.display = 'none';
+    const img2 = await createImage('img/img-2.jpg');
+    await imageChanger(img2, 2);
+    currentImg.style.display = 'none';
+    const img3 = await createImage('img/img-3.jpg');
+    await imageChanger(img3, 3);
+    currentImg.style.display = 'none';
+  } catch (err) {
+    console.error(err.message);
+  }
+}
+
+// PART 2
+const imgPaths = ['img/img-1.jpg', 'img/img-2.jpg', 'img/img-3.jpg'];
+
+async function loadAll(imgArr) {
+  try {
+    const imgs = imgArr.map(async (imgPath, i) => await createImage(imgPath));
+    console.log(imgs);
+    const imgEL = await Promise.all(imgs);
+    console.log(imgEL);
+    imgEL.forEach(img => img.classList.add('parallel'));
+  } catch (err) {
+    console.error(err.message);
+  }
+}
+
+loadAll(imgPaths);
