@@ -293,11 +293,70 @@ async function whereAmI() {
 }
 
 // iffies
-(async function () {
+// (async function () {
+//   try {
+//     const city = await whereAmI();
+//     console.log(city);
+//   } catch (err) {
+//     console.error(err.message);
+//   }
+// })();
+
+async function getCountries(c1, c2, c3) {
   try {
-    const city = await whereAmI();
-    console.log(city);
+    // const { data: data1 } = await getJSON(
+    //   `https://api.restcountries.com/countries/v5?q=${c1}`,
+    // );
+    // const { data: data2 } = await getJSON(
+    //   `https://api.restcountries.com/countries/v5?q=${c2}`,
+    // );
+    // const { data: data3 } = await getJSON(
+    //   `https://api.restcountries.com/countries/v5?q=${c3}`,
+    // );
+
+    // Promise combinator all - rejects if any one promise rejects
+    const data = await Promise.all([
+      getJSON(`https://api.restcountries.com/countries/v5?q=${c1}`),
+      getJSON(`https://api.restcountries.com/countries/v5?q=${c2}`),
+      getJSON(`https://api.restcountries.com/countries/v5?q=${c3}`),
+    ]);
+    // console.log(
+    //   data1.objects.slice(-1)[0].capitals[0].name,
+    //   data2.objects.slice(-1)[0].capitals[0].name,
+    //   data3.objects.slice(-1)[0].capitals[0].name,
+    // );
+    console.log(data.map(d => d.data.objects.slice(-1)[0].capitals[0].name));
   } catch (err) {
     console.error(err.message);
   }
-})();
+}
+
+// getCountries('portugal', 'canada', 'tanzania');
+
+// Promise combinator race - only one element(fastest)
+// (async function () {
+//   const res = await Promise.race([
+//     getJSON(`https://api.restcountries.com/countries/v5?q=italy`),
+//     getJSON(`https://api.restcountries.com/countries/v5?q=egypt`),
+//     getJSON(`https://api.restcountries.com/countries/v5?q=mexico`),
+//   ]);
+//   console.log(res.data.objects[0]);
+// })();
+
+// Promise combinator allSettled - returns all settled and rejected promises
+Promise.allSettled([
+  Promise.resolve('success'),
+  Promise.reject('ERROR'),
+  Promise.resolve('Another success'),
+])
+  .then(res => console.log(res))
+  .catch(err => console.error(err.message));
+
+// Promise combinator any - returns first fulfilled promise and ignore rejected promises
+Promise.any([
+  Promise.resolve('success'),
+  Promise.reject('ERROR'),
+  Promise.resolve('Another success'),
+])
+  .then(res => console.log(res))
+  .catch(err => console.error(err.message));
