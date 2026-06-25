@@ -1,14 +1,17 @@
 {
   "name": "17-modern-js-modules-tooling",
+  "browserslist": "last 2 versions, > 0.5% and ie >= 11",
   "version": "1.0.0",
   "description": "learning npm",
   "license": "MIT",
   "author": "Anant Agrawal",
   "type": "commonjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "parcel index.html",
+    "build": "parcel build index.html"
   },
   "dependencies": {
+    "core-js": "^3.49.0",
     "leaflet": "^1.9.4",
     "lodash-es": "^4.18.1"
   },
