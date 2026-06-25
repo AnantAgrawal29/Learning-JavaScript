@@ -5,8 +5,14 @@
   "license": "MIT",
   "author": "Anant Agrawal",
   "type": "commonjs",
-  "main": "script.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "lodash-es": "^4.18.1"
+  },
+  "devDependencies": {
+    "parcel": "^2.16.4"
   }
 }
