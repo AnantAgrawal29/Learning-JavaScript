@@ -23,22 +23,11 @@ const timeout = function (s) {
 
 ///////////////////////////////////////
 
-function renderSpinner(parentEl) {
-  const markup = `
-  <div class="spinner">
-      <svg>
-        <use href="${icons}#icon-loader"></use>
-      </svg>
-  </div>
-  `;
-  parentEl.insertAdjacentHTML('afterbegin', markup);
-}
-
-async function showRecipe() {
+async function controlRecipes() {
   try {
     const id = window.location.hash.slice(1);
     if (!id) return;
-    renderSpinner(recipeContainer);
+    recipeView.renderSpinner();
 
     // 1) Loading recipe
     await model.loadRecipe(id);
@@ -52,5 +41,5 @@ async function showRecipe() {
 }
 
 ['hashchange', 'load'].forEach(event =>
-  window.addEventListener(event, showRecipe),
+  window.addEventListener(event, controlRecipes),
 );
