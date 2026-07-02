@@ -1,15 +1,12 @@
-import icons from 'url:../img/icons.svg';
-
 // polyfilling
 import 'core-js/stable';
 import 'regenerator-runtime/runtime';
 
 import '../js/model';
 import * as model from '../js/model';
-import recipeView from '../js/views/recipeView';
 
-const recipeContainer = document.querySelector('.recipe');
-const apiKey = '5317d3ee-422d-4bda-bcb8-c52d9c050ea4';
+import recipeView from '../js/views/recipeView';
+import searchView from '../js/views/searchView';
 
 async function controlRecipes() {
   try {
@@ -22,12 +19,25 @@ async function controlRecipes() {
     const recipe = model.state.recipe;
 
     // 2) Rendering recipe
-    recipeView.render(model.state.recipe, icons);
+    recipeView.render(model.state.recipe);
   } catch (err) {
-    console.error(err.message);
+    recipeView.renderError();
   }
 }
 
-['hashchange', 'load'].forEach(event =>
-  window.addEventListener(event, controlRecipes),
-);
+async function controlSearchResults() {
+  try {
+    const query = searchView.getQuery();
+    if (!query) return;
+    await model.loadSearchResults(query);
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function init() {
+  recipeView.addHandlerRender(controlRecipes);
+  searchView.addHandlerSearch(controlSearchResults);
+}
+
+init();

@@ -4,6 +4,8 @@ import fracty from 'fracty';
 class RecipeView {
   #parentEl = document.querySelector('.recipe');
   #data;
+  #errorMessage = 'No recipes found for your query. Please try again!';
+  #successMessage = '';
   render(data) {
     this.#data = data;
     const markup = this.#generateMarkup();
@@ -19,6 +21,37 @@ class RecipeView {
       </svg>
   </div>
   `;
+    this.#clear();
+    this.#parentEl.insertAdjacentHTML('afterbegin', markup);
+  }
+
+  renderError(message = this.#errorMessage) {
+    const markup = `
+    <div class="error">
+      <div>
+        <svg>
+          <use href="${icons}#icon-alert-triangle"></use>
+        </svg>
+      </div>
+      <p>${message}</p>
+    </div>
+    `;
+    this.#clear();
+    this.#parentEl.insertAdjacentHTML('afterbegin', markup);
+  }
+
+  renderMessage(message = this.#successMessage) {
+    const markup = `
+    <div class="message">
+      <div>
+        <svg>
+          <use href="${icons}#icon-smile"></use>
+        </svg>
+      </div>
+      <p>${message}</p>
+    </div>
+    `;
+    this.#clear();
     this.#parentEl.insertAdjacentHTML('afterbegin', markup);
   }
 
@@ -26,7 +59,11 @@ class RecipeView {
     this.#parentEl.innerHTML = '';
   }
 
-  addHandlerRender(handler) {}
+  addHandlerRender(handler) {
+    ['hashchange', 'load'].forEach(event =>
+      window.addEventListener(event, handler),
+    );
+  }
 
   #generateMarkup(recipe) {
     return `
