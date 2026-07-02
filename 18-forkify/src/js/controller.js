@@ -2,11 +2,11 @@
 import 'core-js/stable';
 import 'regenerator-runtime/runtime';
 
-import '../js/model';
 import * as model from '../js/model';
 
 import recipeView from '../js/views/recipeView';
 import searchView from '../js/views/searchView';
+import resultView from '../js/views/resultsView';
 
 async function controlRecipes() {
   try {
@@ -27,9 +27,11 @@ async function controlRecipes() {
 
 async function controlSearchResults() {
   try {
+    resultView.renderSpinner();
     const query = searchView.getQuery();
     if (!query) return;
     await model.loadSearchResults(query);
+    resultView.render(model.state.search.results);
   } catch (err) {
     console.error(err);
   }

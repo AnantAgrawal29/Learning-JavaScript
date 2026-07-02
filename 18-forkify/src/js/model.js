@@ -48,3 +48,5 @@ export async function loadSearchResults(query) {
     throw err;
   }
 }
+
+export async function getSearchResultsPage(params) {}
