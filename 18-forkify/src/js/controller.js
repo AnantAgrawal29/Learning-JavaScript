@@ -11,18 +11,6 @@ import recipeView from '../js/views/recipeView';
 const recipeContainer = document.querySelector('.recipe');
 const apiKey = '5317d3ee-422d-4bda-bcb8-c52d9c050ea4';
 
-const timeout = function (s) {
-  return new Promise(function (_, reject) {
-    setTimeout(function () {
-      reject(new Error(`Request took too long! Timeout after ${s} second`));
-    }, s * 1000);
-  });
-};
-
-// https://forkify-api.herokuapp.com/v2
-
-///////////////////////////////////////
-
 async function controlRecipes() {
   try {
     const id = window.location.hash.slice(1);

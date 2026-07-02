@@ -26,6 +26,8 @@ class RecipeView {
     this.#parentEl.innerHTML = '';
   }
 
+  addHandlerRender(handler) {}
+
   #generateMarkup(recipe) {
     return `
     <figure class="recipe__fig">
