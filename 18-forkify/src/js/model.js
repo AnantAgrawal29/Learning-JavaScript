@@ -1,4 +1,4 @@
-import { API_URL } from './config';
+import { API_URL, RESULTS_PER_PAGE } from './config';
 import { getJSON } from './helpers';
 
 export const state = {
@@ -6,6 +6,8 @@ export const state = {
   search: {
     query: '',
     results: [],
+    resultsPerPage: RESULTS_PER_PAGE,
+    page: 1,
   },
   bookmarks: [],
 };
@@ -42,11 +44,15 @@ export async function loadSearchResults(query) {
       publisher: recipe.publisher,
       image: recipe.image_url,
     }));
-    console.log(state.search);
   } catch (err) {
     console.error(err);
     throw err;
   }
 }
 
-export async function getSearchResultsPage(params) {}
+export function getSearchResultsPage(page = state.search.page) {
+  state.search.page = page;
+  const start = (page - 1) * state.search.resultsPerPage,
+    end = page * state.search.resultsPerPage;
+  return state.search.results.slice(start, end);
+}

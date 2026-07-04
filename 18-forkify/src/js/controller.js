@@ -7,6 +7,7 @@ import * as model from '../js/model';
 import recipeView from '../js/views/recipeView';
 import searchView from '../js/views/searchView';
 import resultView from '../js/views/resultsView';
+import paginationView from './views/paginationView';
 
 async function controlRecipes() {
   try {
@@ -28,18 +29,33 @@ async function controlRecipes() {
 async function controlSearchResults() {
   try {
     resultView.renderSpinner();
+
+    // 1) get search query
     const query = searchView.getQuery();
     if (!query) return;
+
+    // 2) load search results
     await model.loadSearchResults(query);
-    resultView.render(model.state.search.results);
+
+    // 3) render results
+    resultView.render(model.getSearchResultsPage());
+
+    // 4) render initial pagination buttons
+    paginationView.render(model.state.search);
   } catch (err) {
     console.error(err);
   }
 }
 
+function controlPagination(nextPage) {
+  resultView.render(model.getSearchResultsPage(nextPage));
+  paginationView.render(model.state.search);
+}
+
 function init() {
   recipeView.addHandlerRender(controlRecipes);
   searchView.addHandlerSearch(controlSearchResults);
+  paginationView.addHandlerClick(controlPagination);
 }
 
 init();
