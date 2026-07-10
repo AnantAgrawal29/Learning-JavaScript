@@ -48,12 +48,21 @@ async function controlSearchResults() {
 }
 
 function controlPagination(nextPage) {
+  // render new results
   resultView.render(model.getSearchResultsPage(nextPage));
+
+  // render new pagination buttons
   paginationView.render(model.state.search);
+}
+
+function controlServings(newServings) {
+  model.updateServings(newServings);
+  recipeView.update(model.state.recipe);
 }
 
 function init() {
   recipeView.addHandlerRender(controlRecipes);
+  recipeView.addHandlerUpdateServings(controlServings);
   searchView.addHandlerSearch(controlSearchResults);
   paginationView.addHandlerClick(controlPagination);
 }

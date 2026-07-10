@@ -27,6 +27,8 @@ export async function loadRecipe(id) {
       cookingTime: recipe.cooking_time,
       servings: recipe.servings,
     };
+
+    console.log(state.recipe);
   } catch (err) {
     console.error(err);
     throw err;
@@ -55,4 +57,11 @@ export function getSearchResultsPage(page = state.search.page) {
   const start = (page - 1) * state.search.resultsPerPage,
     end = page * state.search.resultsPerPage;
   return state.search.results.slice(start, end);
+}
+
+export function updateServings(newServings) {
+  state.recipe.ingredients.forEach(ing => {
+    ing.quantity = (newServings / state.recipe.servings) * ing.quantity;
+  });
+  state.recipe.servings = newServings;
 }
