@@ -18,7 +18,6 @@ async function controlRecipes() {
 
     // 0) Update Results view to mark selected search result
     resultView.update(model.getSearchResultsPage());
-    bookmarkView.update(model.state.bookmarks);
 
     // 1) Loading recipe
     await model.loadRecipe(id);
@@ -26,9 +25,13 @@ async function controlRecipes() {
 
     // 2) Rendering recipe
     recipeView.render(model.state.recipe);
+
+    // 3) Updating bookmarks view
+    bookmarkView.update(model.state.bookmarks);
   } catch (err) {
     recipeView.renderError();
     bookmarkView.renderError();
+    console.error(err);
   }
 }
 
