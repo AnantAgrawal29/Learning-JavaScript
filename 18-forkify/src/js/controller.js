@@ -15,6 +15,9 @@ async function controlRecipes() {
     if (!id) return;
     recipeView.renderSpinner();
 
+    // 0) Update Results view to mark selected search result
+    resultView.update(model.getSearchResultsPage());
+
     // 1) Loading recipe
     await model.loadRecipe(id);
     const recipe = model.state.recipe;
