@@ -28,6 +28,10 @@ export async function loadRecipe(id) {
       servings: recipe.servings,
     };
 
+    if (state.bookmarks.some(bookmark => bookmark.id === id))
+      state.recipe.bookmarked = true;
+    else state.recipe.bookmarked = false;
+
     console.log(state.recipe);
   } catch (err) {
     console.error(err);
@@ -46,6 +50,7 @@ export async function loadSearchResults(query) {
       publisher: recipe.publisher,
       image: recipe.image_url,
     }));
+    state.search.page = 1;
   } catch (err) {
     console.error(err);
     throw err;
@@ -64,4 +69,20 @@ export function updateServings(newServings) {
     ing.quantity = (newServings / state.recipe.servings) * ing.quantity;
   });
   state.recipe.servings = newServings;
+}
+
+export function addBookmark(recipe) {
+  // Add Bookmark
+  state.bookmarks.push(recipe);
+
+  // Mark current recipe as bookmarked
+  if (recipe.id === state.recipe.id) state.recipe.bookmarked = true;
+}
+
+export function deleteBookmark(id) {
+  const index = state.bookmarks.findIndex(el => el.id === id);
+  state.bookmarks.splice(index, 1);
+
+  // Mark current recipe as not bookmarked
+  if (id === state.recipe.id) state.recipe.bookmarked = false;
 }

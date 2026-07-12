@@ -8,6 +8,7 @@ import recipeView from '../js/views/recipeView';
 import searchView from '../js/views/searchView';
 import resultView from '../js/views/resultsView';
 import paginationView from './views/paginationView';
+import bookmarkView from './views/bookmarkView';
 
 async function controlRecipes() {
   try {
@@ -17,6 +18,7 @@ async function controlRecipes() {
 
     // 0) Update Results view to mark selected search result
     resultView.update(model.getSearchResultsPage());
+    bookmarkView.update(model.state.bookmarks);
 
     // 1) Loading recipe
     await model.loadRecipe(id);
@@ -26,13 +28,13 @@ async function controlRecipes() {
     recipeView.render(model.state.recipe);
   } catch (err) {
     recipeView.renderError();
+    bookmarkView.renderError();
   }
 }
 
 async function controlSearchResults() {
   try {
     resultView.renderSpinner();
-
     // 1) get search query
     const query = searchView.getQuery();
     if (!query) return;
@@ -63,11 +65,29 @@ function controlServings(newServings) {
   recipeView.update(model.state.recipe);
 }
 
+function controlAddBookmark() {
+  // 1) Add/remove bookmark
+  if (!model.state.recipe.bookmarked) model.addBookmark(model.state.recipe);
+  else model.deleteBookmark(model.state.recipe.id);
+
+  // 2) Update recipe view
+  recipeView.update(model.state.recipe);
+
+  // 3) Render bookmarks
+  bookmarkView.render(model.state.bookmarks);
+}
+
+const controlBookmarks = function () {
+  bookmarkView.render(model.state.bookmarks);
+};
+
 function init() {
   recipeView.addHandlerRender(controlRecipes);
   recipeView.addHandlerUpdateServings(controlServings);
   searchView.addHandlerSearch(controlSearchResults);
   paginationView.addHandlerClick(controlPagination);
+  recipeView.addHandlerAddBookmark(controlAddBookmark);
+  bookmarkView.addHandlerRender(controlBookmarks);
 }
 
 init();
