@@ -96,6 +96,12 @@ async function controlAddRecipe(newRecipe) {
     // Success message
     addRecipeView.renderMessage();
 
+    // Render Bookmarks
+    bookmarkView.render(model.state.bookmarks);
+
+    // Change ID in url
+    window.history.pushState(null, '', `#${model.state.recipe.id}`);
+
     // Close form window
     setTimeout(function () {
       addRecipeView.toggleWindow();
@@ -103,8 +109,7 @@ async function controlAddRecipe(newRecipe) {
   } catch (error) {
     addRecipeView.renderError(error.message);
   }
-
-  // Upload the new recipe data
+  location.reload();
 }
 
 function init() {

@@ -1,4 +1,11 @@
 import icons from 'url:../../img/icons.svg';
+
+/**
+ * Render the recieved object to the DOM
+ * @param {Object | Object[]} data The data to be rendered. (e.g. : recipe)
+ * @param {boolean} [render=true] If false, create Markup string instead of rendering to the DOM
+ */
+
 export default class View {
   _data;
 

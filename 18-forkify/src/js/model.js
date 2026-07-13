@@ -1,5 +1,5 @@
 import { API_URL, API_KEY, RESULTS_PER_PAGE } from './config';
-import { getJSON, sendJSON } from './helpers';
+import { AJAX } from './helpers';
 
 export const state = {
   recipe: {},
@@ -29,7 +29,7 @@ function createRecipeObject(data) {
 
 export async function loadRecipe(id) {
   try {
-    const data = await getJSON(`${API_URL}/${id}`);
+    const data = await AJAX(`${API_URL}/${id}?key=${API_KEY}`);
     state.recipe = createRecipeObject(data);
 
     if (state.bookmarks.some(bookmark => bookmark.id === id))
@@ -47,12 +47,13 @@ export async function loadSearchResults(query) {
   try {
     state.search.query = query;
 
-    const { data } = await getJSON(`${API_URL}?search=${query}`);
+    const { data } = await AJAX(`${API_URL}?search=${query}&key=${API_KEY}`);
     state.search.results = data.recipes.map(recipe => ({
       id: recipe.id,
       title: recipe.title,
       publisher: recipe.publisher,
       image: recipe.image_url,
+      ...(recipe.key && { key: recipe.key }),
     }));
     state.search.page = 1;
   } catch (err) {
@@ -113,7 +114,7 @@ export async function uploadRecipe(newRecipe) {
     const ingredients = Object.entries(newRecipe)
       .filter(ing => ing[0].startsWith('ingredient') && ing[1].length !== 0)
       .map(ing => {
-        const ingArr = ing[1].replaceAll(' ', '').split(',');
+        const ingArr = ing[1].split(',').map(el => el.trim());
         if (ingArr.length !== 3)
           throw new Error(
             'Wrong ingredient format! Please use the correct format :)',
@@ -131,7 +132,7 @@ export async function uploadRecipe(newRecipe) {
       servings: +newRecipe.servings,
       ingredients,
     };
-    const data = await sendJSON(`${API_URL}?key=${API_KEY}`, recipe);
+    const data = await AJAX(`${API_URL}?key=${API_KEY}`, recipe);
     console.log(data);
     state.recipe = createRecipeObject(data);
     addBookmark(state.recipe);
