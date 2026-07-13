@@ -4,11 +4,13 @@ import 'regenerator-runtime/runtime';
 
 import * as model from '../js/model';
 
+import { MODAL_CLOSE_SEC } from './config';
 import recipeView from '../js/views/recipeView';
 import searchView from '../js/views/searchView';
 import resultView from '../js/views/resultsView';
 import paginationView from './views/paginationView';
 import bookmarkView from './views/bookmarkView';
+import addRecipeView from './views/addRecipeView';
 
 async function controlRecipes() {
   try {
@@ -80,9 +82,30 @@ function controlAddBookmark() {
   bookmarkView.render(model.state.bookmarks);
 }
 
-const controlBookmarks = function () {
+function controlBookmarks() {
   bookmarkView.render(model.state.bookmarks);
-};
+}
+
+async function controlAddRecipe(newRecipe) {
+  try {
+    await model.uploadRecipe(newRecipe);
+
+    // render recipe
+    recipeView.render(model.state.recipe);
+
+    // Success message
+    addRecipeView.renderMessage();
+
+    // Close form window
+    setTimeout(function () {
+      addRecipeView.toggleWindow();
+    }, MODAL_CLOSE_SEC * 1000);
+  } catch (error) {
+    addRecipeView.renderError(error.message);
+  }
+
+  // Upload the new recipe data
+}
 
 function init() {
   recipeView.addHandlerRender(controlRecipes);
@@ -91,6 +114,7 @@ function init() {
   paginationView.addHandlerClick(controlPagination);
   recipeView.addHandlerAddBookmark(controlAddBookmark);
   bookmarkView.addHandlerRender(controlBookmarks);
+  addRecipeView.addHandlerUpload(controlAddRecipe);
 }
 
 init();
