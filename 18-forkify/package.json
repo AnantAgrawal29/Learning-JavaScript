@@ -3,12 +3,13 @@
   "browserslist": "last 2 versions, > 0.5% and ie >= 11",
   "version": "1.0.0",
   "description": "my project",
+  "default": "index.html",
   "license": "ISC",
   "author": "Anant Agrawal",
   "type": "commonjs",
   "scripts": {
     "start": "parcel index.html",
-    "build": "parcel build index.html"
+    "build": "parcel build index.html --dist-dir ./dist --no-optimize"
   },
   "devDependencies": {
     "@parcel/transformer-sass": "^2.16.4",
